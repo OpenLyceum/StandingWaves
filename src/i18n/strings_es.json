@@ -17,7 +17,6 @@
   },
   "axes": {
     "positionAlongPipe": "Posición a lo largo del tubo (m)",
-    "harmonicNumber": "Armónico",
     "relativeAmplitude": "Amplitud relativa",
     "frequency": "Frecuencia (Hz)"
   },
@@ -31,8 +30,7 @@
     "closedOpen": "Cerrado–Abierto"
   },
   "controls": {
-    "pipeLength": "Longitud del tubo",
-    "reset": "Reiniciar"
+    "pipeLength": "Longitud del tubo"
   },
   "reflection": {
     "launchPulse": "Lanzar pulso",
@@ -60,7 +58,6 @@
     "impedanceLabel": "impedancia característica ρc",
     "impedanceValue": "{{value}} Pa·s/m",
     "referencePoint": "Punto de referencia",
-    "atReferencePoint": "En el punto de referencia",
     "showNeighbourPair": "Mostrar par de vecinas",
     "neighbourPair": "Par de vecinas",
     "pairDenser": "comprimido, más denso",
@@ -78,9 +75,6 @@
     "offResonance": "Fuera de resonancia",
     "showNodes": "Marcar nodos y antinodos",
     "overtones": "Armónicos superiores",
-    "missingHarmonic": "Este tubo no tiene el armónico {{harmonic}}",
-    "nodeLegend": "Nodo de desplazamiento = antinodo de presión",
-    "snapToHarmonic": "Ajustar al armónico {{harmonic}}",
     "displacementNodeLabel": "ξ = 0, p max",
     "pressureNodeLabel": "p = 0, ξ max"
   },

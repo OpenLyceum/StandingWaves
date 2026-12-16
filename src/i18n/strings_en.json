@@ -17,7 +17,6 @@
   },
   "axes": {
     "positionAlongPipe": "Position along pipe (m)",
-    "harmonicNumber": "Harmonic",
     "relativeAmplitude": "Relative amplitude",
     "frequency": "Frequency (Hz)"
   },
@@ -31,8 +30,7 @@
     "closedOpen": "Closed–Open"
   },
   "controls": {
-    "pipeLength": "Pipe length",
-    "reset": "Reset"
+    "pipeLength": "Pipe length"
   },
   "reflection": {
     "launchPulse": "Launch pulse",
@@ -60,7 +58,6 @@
     "impedanceLabel": "characteristic impedance ρc",
     "impedanceValue": "{{value}} Pa·s/m",
     "referencePoint": "Reference point",
-    "atReferencePoint": "At the reference point",
     "showNeighbourPair": "Show neighbour pair",
     "neighbourPair": "Neighbour pair",
     "pairDenser": "squeezed, denser",
@@ -78,9 +75,6 @@
     "offResonance": "Off resonance",
     "showNodes": "Mark nodes and antinodes",
     "overtones": "Overtones",
-    "missingHarmonic": "This pipe has no harmonic {{harmonic}}",
-    "nodeLegend": "Displacement node = pressure antinode",
-    "snapToHarmonic": "Snap to harmonic {{harmonic}}",
     "displacementNodeLabel": "ξ = 0, p max",
     "pressureNodeLabel": "p = 0, ξ max"
   },

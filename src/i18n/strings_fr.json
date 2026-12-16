@@ -17,7 +17,6 @@
   },
   "axes": {
     "positionAlongPipe": "Position le long du tuyau (m)",
-    "harmonicNumber": "Harmonique",
     "relativeAmplitude": "Amplitude relative",
     "frequency": "Fréquence (Hz)"
   },
@@ -31,8 +30,7 @@
     "closedOpen": "Fermée–Ouverte"
   },
   "controls": {
-    "pipeLength": "Longueur du tuyau",
-    "reset": "Réinitialiser"
+    "pipeLength": "Longueur du tuyau"
   },
   "reflection": {
     "launchPulse": "Lancer une impulsion",
@@ -60,7 +58,6 @@
     "impedanceLabel": "impédance caractéristique ρc",
     "impedanceValue": "{{value}} Pa·s/m",
     "referencePoint": "Point de référence",
-    "atReferencePoint": "Au point de référence",
     "showNeighbourPair": "Afficher une paire de voisines",
     "neighbourPair": "Paire de voisines",
     "pairDenser": "comprimée, plus dense",
@@ -78,9 +75,6 @@
     "offResonance": "Hors résonance",
     "showNodes": "Marquer nœuds et ventres",
     "overtones": "Harmoniques supérieures",
-    "missingHarmonic": "Ce tuyau n'a pas d'harmonique {{harmonic}}",
-    "nodeLegend": "Nœud de déplacement = ventre de pression",
-    "snapToHarmonic": "Aligner sur l'harmonique {{harmonic}}",
     "displacementNodeLabel": "ξ = 0, p max",
     "pressureNodeLabel": "p = 0, ξ max"
   },

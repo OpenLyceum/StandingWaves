@@ -75,10 +75,6 @@ and the marker has a single scalar coordinate.
 ## Compliance carve-outs
 
 - `memory-leak:InstrumentToneGenerator` — tambo SoundGenerator with Web Audio oscillators; needs a live associated view node and audio graph.
-- `memory-leak:LadderRung` — private rung owned by OvertoneLadderNode; covered by OvertoneLadderNode listener tests.
-- `memory-leak:PlayPanel` — panel chrome retains via sim-lifetime StringManager Properties after dispose.
-- `memory-leak:PhaseControlPanel` — panel chrome retains via sim-lifetime StringManager Properties after dispose.
-- `memory-leak:StandingWavesControlPanel` — panel chrome retains via sim-lifetime StringManager Properties after dispose.
 
 ## Testing
 

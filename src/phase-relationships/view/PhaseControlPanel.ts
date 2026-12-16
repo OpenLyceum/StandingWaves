@@ -176,23 +176,23 @@ export class PhaseControlPanel extends StandingWavesPanel {
       ],
     });
 
-    super(
-      new VBox({
-        align: "left",
-        spacing: PHASE_CONTROL_PANEL_SETTINGS.CONSTRUCTOR_SPACING,
-        children: [
-          directionLabel,
-          directionRadioButtons,
-          verdict,
-          wavelengthControl,
-          equationsCheckbox,
-          referencePointCheckbox,
-          densityCheckbox,
-          neighbourPairCheckbox,
-          impedanceNote,
-        ],
-      }),
-    );
+    const content = new VBox({
+      align: "left",
+      spacing: PHASE_CONTROL_PANEL_SETTINGS.CONSTRUCTOR_SPACING,
+      children: [
+        directionLabel,
+        directionRadioButtons,
+        verdict,
+        wavelengthControl,
+        equationsCheckbox,
+        referencePointCheckbox,
+        densityCheckbox,
+        neighbourPairCheckbox,
+        impedanceNote,
+      ],
+    });
+
+    super(content);
 
     this.directionRadioButtons = directionRadioButtons;
     this.wavelengthControl = wavelengthControl;
@@ -202,14 +202,15 @@ export class PhaseControlPanel extends StandingWavesPanel {
     this.neighbourPairCheckbox = neighbourPairCheckbox;
 
     this.disposePhaseControlPanel = () => {
+      content.disposeSubtree();
       impedanceValueProperty.dispose();
       verdictProperty.dispose();
     };
   }
 
   public override dispose(): void {
-    this.disposePhaseControlPanel();
     super.dispose();
+    this.disposePhaseControlPanel();
   }
 }
 

@@ -69,18 +69,15 @@ export class OvertoneLadderNode extends Node {
       );
     }
 
-    this.addChild(
-      new VBox({
-        align: "left",
-        spacing: OVERTONE_LADDER_NODE_SETTINGS.CONSTRUCTOR_SPACING,
-        children: [title, ...rungs],
-      }),
-    );
+    const content = new VBox({
+      align: "left",
+      spacing: OVERTONE_LADDER_NODE_SETTINGS.CONSTRUCTOR_SPACING,
+      children: [title, ...rungs],
+    });
+    this.addChild(content);
 
     this.disposeOvertoneLadderNode = () => {
-      for (const rung of rungs) {
-        rung.dispose();
-      }
+      content.disposeSubtree();
     };
   }
 
@@ -186,6 +183,7 @@ class LadderRung extends RectangularPushButton {
     this.disposeLadderRung = () => {
       isAllowedProperty.unlink(onAllowed);
       isSelectedProperty.unlink(onSelected);
+      content.disposeSubtree();
       accessibleNameProperty.dispose();
       isSelectedProperty.dispose();
       frequencyProperty.dispose();
@@ -194,7 +192,7 @@ class LadderRung extends RectangularPushButton {
   }
 
   public override dispose(): void {
-    this.disposeLadderRung();
     super.dispose();
+    this.disposeLadderRung();
   }
 }

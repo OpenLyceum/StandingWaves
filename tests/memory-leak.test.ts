@@ -26,9 +26,10 @@ import { StandingWavesNumberControl } from "../src/common/view/StandingWavesNumb
 import { InstrumentsModel } from "../src/instruments/model/InstrumentsModel.js";
 import { HarmonicSpectrumNode } from "../src/instruments/view/HarmonicSpectrumNode.js";
 import { InstrumentsScreenSummaryContent } from "../src/instruments/view/InstrumentsScreenSummaryContent.js";
+import { PlayPanel } from "../src/instruments/view/PlayPanel.js";
 import { PhaseModel } from "../src/phase-relationships/model/PhaseModel.js";
 import { NeighbourPairNode } from "../src/phase-relationships/view/NeighbourPairNode.js";
-import { EquationReadoutNode } from "../src/phase-relationships/view/PhaseControlPanel.js";
+import { EquationReadoutNode, PhaseControlPanel } from "../src/phase-relationships/view/PhaseControlPanel.js";
 import { PhaseScreenSummaryContent } from "../src/phase-relationships/view/PhaseScreenSummaryContent.js";
 import { ReferenceMarkerNode } from "../src/phase-relationships/view/ReferenceMarkerNode.js";
 import { ReflectionModel } from "../src/reflection/model/ReflectionModel.js";
@@ -37,6 +38,7 @@ import { StandingWavesModel } from "../src/standing-waves/model/StandingWavesMod
 import { DriveFrequencyControl } from "../src/standing-waves/view/DriveFrequencyControl.js";
 import { NodeMarkersNode } from "../src/standing-waves/view/NodeMarkersNode.js";
 import { OvertoneLadderNode } from "../src/standing-waves/view/OvertoneLadderNode.js";
+import { StandingWavesControlPanel } from "../src/standing-waves/view/StandingWavesControlPanel.js";
 import { StandingWavesScreenSummaryContent } from "../src/standing-waves/view/StandingWavesScreenSummaryContent.js";
 import { describeDisposalLeaks, forceGC } from "./helpers/memoryLeak.js";
 
@@ -281,6 +283,27 @@ describeDisposalLeaks([
         accessibleName: accessibleNameProperty,
       }),
     keepAlive: () => [numberValueProperty, accessibleNameProperty],
+  },
+  {
+    name: "PlayPanel",
+    create: () => new PlayPanel(instrumentsModel),
+    keepAlive: () => [instrumentsModel],
+  },
+  {
+    name: "PhaseControlPanel",
+    create: () => new PhaseControlPanel(phaseModel),
+    keepAlive: () => [phaseModel],
+  },
+  // memory-leak-covers: LadderRung (private rung owned and disposed by OvertoneLadderNode)
+  {
+    name: "OvertoneLadderNode",
+    create: () => new OvertoneLadderNode(standingWavesModel),
+    keepAlive: () => [standingWavesModel],
+  },
+  {
+    name: "StandingWavesControlPanel",
+    create: () => new StandingWavesControlPanel(standingWavesModel),
+    keepAlive: () => [standingWavesModel],
   },
   {
     name: "ReferenceMarkerNode",

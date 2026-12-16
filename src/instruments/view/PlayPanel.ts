@@ -102,40 +102,36 @@ export class PlayPanel extends StandingWavesPanel {
       accessibleName: a11y.controls.playSoundStringProperty,
     });
 
-    super(
-      new VBox({
-        align: "left",
-        spacing: PLAY_PANEL_SETTINGS.CONSTRUCTOR_SPACING,
-        children: [
-          title,
-          new VBox({
-            align: "left",
-            spacing: PLAY_PANEL_SETTINGS.ITEM_2_SPACING,
-            children: [registerKeyCheckbox, registerNote],
-          }),
-          compareCheckbox,
-          soundCheckbox,
-        ],
-      }),
-      { minWidth: INSTRUMENTS_PANEL_MIN_WIDTH },
-    );
+    const content = new VBox({
+      align: "left",
+      spacing: PLAY_PANEL_SETTINGS.CONSTRUCTOR_SPACING,
+      children: [
+        title,
+        new VBox({
+          align: "left",
+          spacing: PLAY_PANEL_SETTINGS.ITEM_2_SPACING,
+          children: [registerKeyCheckbox, registerNote],
+        }),
+        compareCheckbox,
+        soundCheckbox,
+      ],
+    });
+
+    super(content, { minWidth: INSTRUMENTS_PANEL_MIN_WIDTH });
 
     this.registerKeyCheckbox = registerKeyCheckbox;
     this.compareCheckbox = compareCheckbox;
     this.soundCheckbox = soundCheckbox;
 
     this.disposePlayPanel = () => {
-      registerKeyCheckbox.dispose();
-      compareCheckbox.dispose();
-      soundCheckbox.dispose();
-      registerNote.dispose();
+      content.disposeSubtree();
       registerNoteProperty.dispose();
       compareLabelProperty.dispose();
     };
   }
 
   public override dispose(): void {
-    this.disposePlayPanel();
     super.dispose();
+    this.disposePlayPanel();
   }
 }

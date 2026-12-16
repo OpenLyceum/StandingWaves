@@ -196,22 +196,22 @@ export class StandingWavesControlPanel extends StandingWavesPanel {
       maxWidth: PANEL_WIDTH,
     });
 
-    super(
-      new VBox({
-        align: "left",
-        spacing: STANDING_WAVES_CONTROL_PANEL_SETTINGS.CONSTRUCTOR_SPACING,
-        children: [
-          terminationLabel,
-          terminationRadioButtons,
-          frequencyControl,
-          badge,
-          lengthControl,
-          driverCheckbox,
-          nodesCheckbox,
-          densityCheckbox,
-        ],
-      }),
-    );
+    const content = new VBox({
+      align: "left",
+      spacing: STANDING_WAVES_CONTROL_PANEL_SETTINGS.CONSTRUCTOR_SPACING,
+      children: [
+        terminationLabel,
+        terminationRadioButtons,
+        frequencyControl,
+        badge,
+        lengthControl,
+        driverCheckbox,
+        nodesCheckbox,
+        densityCheckbox,
+      ],
+    });
+
+    super(content);
 
     this.terminationRadioButtons = terminationRadioButtons;
     this.frequencyControl = frequencyControl;
@@ -221,13 +221,14 @@ export class StandingWavesControlPanel extends StandingWavesPanel {
     this.densityCheckbox = densityCheckbox;
 
     this.disposeStandingWavesControlPanel = () => {
+      content.disposeSubtree();
       badgeColorProperty.dispose();
       badgeTextProperty.dispose();
     };
   }
 
   public override dispose(): void {
-    this.disposeStandingWavesControlPanel();
     super.dispose();
+    this.disposeStandingWavesControlPanel();
   }
 }

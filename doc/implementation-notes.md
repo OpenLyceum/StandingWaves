@@ -7,13 +7,19 @@ Developer companion to [model.md](./model.md), which explains the physics.
 Four screens, three different kinds of model, one shared vocabulary.
 
 ```
-src/common/model/
-  acoustics.ts        the sign conventions — u = ∂ξ/∂t, p = −ρc²∂ξ/∂x, p = ±ρc·u
-  PipeTermination.ts  the three end pairs, and every consequence: fₕ, kₕ, which harmonics exist
-  modeShapes.ts       φₕ(x) and ψₕ(x), and the node positions of each
-  PipeModalModel.ts   a driven damped oscillator per mode — Standing Waves + Instruments
-src/reflection/model/SpringChainModel.ts    a velocity-Verlet lattice — Reflection only
-src/phase-relationships/model/PhaseModel.ts a closed-form travelling wave — Phase only
+src/common/
+  TimeModel.ts               template-owned clock configured via TIMER_OPTIONS in StandingWavesConstants.ts
+  model/
+    acoustics.ts             the sign conventions — u = ∂ξ/∂t, p = −ρc²∂ξ/∂x, p = ±ρc·u
+    PipeTermination.ts       the three end pairs, and every consequence: fₕ, kₕ, which harmonics exist
+    modeShapes.ts            φₕ(x) and ψₕ(x), and the node positions of each
+    PipeModalModel.ts        a driven damped oscillator per mode — Standing Waves + Instruments
+src/reflection/model/        ReflectionModel.ts, SpringChainModel.ts (velocity-Verlet lattice)
+src/phase-relationships/model/  PhaseModel.ts (closed-form travelling wave)
+src/standing-waves/model/    StandingWavesModel.ts (composes PipeModalModel + TimeModel)
+src/instruments/model/       InstrumentsModel.ts, instrumentPresets.ts (composes PipeModalModel + TimeModel)
+src/preferences/             StandingWavesPreferencesModel.ts, StandingWavesPreferencesNode.ts,
+                             standingWavesQueryParameters.ts (?showVelocityTrace)
 ```
 
 There is deliberately **no shared screen model**. A lattice, a closed form and a modal bank have
@@ -66,10 +72,13 @@ Each screen model converts a frame's wall-clock `dt` into model seconds
 backgrounded tab cannot hand over one enormous `dt`. **Do not** "fix" the animation speed by scaling
 `c` or `fₕ` instead: every readout in the sim would start lying.
 
-`TimeModel.speedMultiplier` applies the default 0.4 Slow rate. Each screen's `TimeControlNode`
-includes SceneryStack's Normal / Slow radios; Slow is selected by default. Phase uses
-`PHASE_TIME_SCALE` (half of `HARMONIC_TIME_SCALE`) because its default wave is one wavelength
-long and would otherwise oscillate twice as fast as the other screens' fundamental.
+`src/common/TimeModel.ts` is template-owned and configured via `TIMER_OPTIONS` in
+`src/StandingWavesConstants.ts` (Normal = 1, Slow = 0.4, starting on Slow). Because each screen
+model pre-scales `dt` by its screen time scale and `timer.speedMultiplier`, it advances the clock
+with `timer.advance(modelDt)` rather than the speed-scaling `timer.step()`. Each screen's
+`TimeControlNode` (built by `src/common/view/createTimeControl.ts`) exposes the Normal / Slow
+radios. Phase uses `PHASE_TIME_SCALE` (half of `HARMONIC_TIME_SCALE`) because its default wave is
+one wavelength long and would otherwise oscillate twice as fast as the other screens' fundamental.
 
 ## View layer
 
@@ -78,11 +87,24 @@ src/common/view/
   ChartFrame.ts               bamboo chrome — ported from WaveComposer, repointed at this sim
   TraceStripNode.ts           N curves of a quantity vs. position, one shared x axis
   ParticleRowNode.ts          CanvasNode row of longitudinally oscillating markers
+  DensitySlabsNode.ts         bore density slabs shaded from pressure (Reflection, Phase, Standing Waves)
   PipeNode.ts                 walls, bore, and the two end treatments
   StandingWavesNumberControl.ts  themed slider; accessible name required, keyboard steps explicit
+  createTimeControl.ts        shared TimeControlNode factory wired to TimeModel
+src/reflection/view/
+  ChainPipeNode.ts, ReflectionControlPanel.ts, ReflectionScreenView.ts, …
+src/phase-relationships/view/
+  NeighbourPairNode.ts, ReferenceMarkerNode.ts, PhaseControlPanel.ts, PhaseScreenView.ts, …
 src/standing-waves/view/
   DriveFrequencyControl.ts    per-pipe frequency slider with a tick at each mode
   SweepButton.ts              chirp / stop toggle for the automatic frequency sweep
+  NodeMarkersNode.ts          displacement/pressure node ticks and captions
+  OvertoneLadderNode.ts       clickable harmonic rungs
+src/instruments/view/
+  HarmonicSpectrumNode.ts     clickable harmonic spectrum + partner overlay
+  HarmonicSpectrumHotkeyData.ts  arrow + Home/End HotkeyData shared by listener and keyboard help
+  InstrumentToneGenerator.ts  tambo SoundGenerator playing true SI partial frequencies
+  PlayPanel.ts, PresetPanel.ts, InstrumentsScreenView.ts, …
 ```
 
 ### Everything is laid out at a common **origin**, never by bounds
@@ -117,7 +139,7 @@ Standing Waves screen earns its frequency slider:
 > point of having a slider at all.
 
 The frequency slider is `DriveFrequencyControl`, not a `NumberControl`: NumberControl takes a
-fixed `Range`, and a range covering every pipe (21 Hz – 2.2 kHz) left a resonance about one pixel
+fixed `Range`, and a range covering every pipe (~21 Hz – 2.9 kHz) left a resonance about one pixel
 wide. Sun's `Slider` accepts a range *Property*, so the track spans 0.5 f₁ – 8.5 f₁ of the current
 pipe. Because that span scales with f₁, harmonic h sits at a fixed fraction of the track, so the
 tick marks are placed once and only toggled visible (even ones hidden on a stopped pipe); Slider's
@@ -174,11 +196,20 @@ nothing is happening.
 
 The markers appear only while the pipe actually holds a mode (`PipeModalModel.standingModeProperty`,
 criterion in `doc/model.md`). They are absent while a resonance is still building, off resonance,
-between rungs and after a ring-down. They rebuild only when that Property changes, not per frame.
+between rungs and after a ring-down. They rebuild only when that Property (or the termination /
+length) changes, not per frame, and `NodeMarkersNode` calls `child.disposeSubtree()` on each old
+marker before rebuilding so caption `Text` nodes bound to string Properties do not leak.
+
+On the Instruments screen, `HarmonicSpectrumNode` supports keyboard navigation via arrows to step
+through supported modes and `Home`/`End` to jump to the lowest/highest visible mode. Both shortcuts
+are declared once in `src/instruments/view/HarmonicSpectrumHotkeyData.ts` (`STEP`, `JUMP_TO_END`)
+and rendered in `InstrumentsKeyboardHelpContent` via `fromHotkeyData` so the listener and help dialog
+cannot drift.
 
 ## Testing
 
-189 vitest specs; `happy-dom`, template `tests/setup.ts`.
+Vitest unit suite (`npm test`, requires Node ≥ 26 — see `.nvmrc`); `happy-dom`, template
+`tests/setup.ts`:
 
 | Path | Covers |
 |---|---|
@@ -186,9 +217,23 @@ between rungs and after a ring-down. They rebuild only when that Property change
 | `tests/PipeTermination.test.ts` | c/2L, c/4L, the 2:1 octave, the odd series |
 | `tests/modeShapes.test.ts` | boundary conditions, ψ = −(1/k)dφ/dx numerically, the quarter-wave offset |
 | `tests/SpringChainModel.test.ts` | energy conservation, wave speed, **the reflection signs**, free-end convergence |
+| `tests/ReflectionModel.test.ts` | Reflection screen model integration and reset |
+| `tests/PhaseModel.test.ts` | δρ/ρ = −∂ξ/∂x, peak kA, neighbour-pair lag and finite-difference squeeze |
 | `tests/PipeModalModel.test.ts` | Lorentzian, half-power points, Qₕ = h·Q₁, shared τ, ring-down, nodes held through the cycle, odd-only enforcement, per-pipe drive range, the automatic sweep, when the pipe holds a standing mode |
+| `tests/DriveFrequencyControl.test.ts` | mode ticks under the thumb, odd-only ticks on a stopped pipe, tuning locked while sweeping |
 | `tests/instrumentPresets.test.ts` | the flute/clarinet octave and their harmonic sets; same-length partners; the register key (octave on an open pipe, twelfth on a stopped one); the tone's square-wave / sawtooth partials |
+| `tests/TimeModel.test.ts`, `tests/SpeedMode.test.ts` | template `TimeModel` options API and Slow-by-default speed multiplier across all four screens |
 | `tests/memory-leak.test.ts` | model collection after dispose; view nodes releasing linked Properties |
+
+Additional verification harnesses (template-owned):
+
+- Architecture & dead-code checks: `npm run check:architecture` (dependency-cruiser),
+  `npm run test:architecture` (`tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`),
+  `npm run check:unused` (knip).
+- Leak soaks (run by hand, not in CI): `npm run test:soak` runs both
+  `npm run test:soak:headless` (`tests/soak/headless.soak.ts` + `tests/helpers/headlessSoak.ts`) and
+  `npm run test:soak:browser` (`tests/soak/browser.spec.ts`).
+- Playwright fuzzing: `npm run test:fuzz` (`test:fuzz:quick`, `test:fuzz:long` via `tests/fuzz/fuzz.spec.ts`).
 
 Two habits worth keeping:
 
@@ -202,13 +247,13 @@ Two habits worth keeping:
 On resonance a mode lags the drive by π/2, so immediately after `settleToSteadyState()` (which leaves
 Θ = 0) the resonant mode is at its **zero crossing** and an instantaneous snapshot of the pipe is
 dominated by the small, nearly in-phase off-resonant modes. Shape assertions must first advance to
-the mode's extremum — see `settleAtPeak()` in `PipeModalModel.test.ts`. Two tests failed this way
+the mode's extremum — see `settleAtPeak()` in `tests/PipeModalModel.test.ts`. Two tests failed this way
 before the helper existed.
 
 ## Commands
 
 ```bash
-npm run lint && npm run check && npm run build && npm test
+npm run lint && npm run check && npm run check:architecture && npm run build && npm test
 ```
 
 Use `?screens=1` … `?screens=4` to open one screen directly. `?showVelocityTrace=true` adds the

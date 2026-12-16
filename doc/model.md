@@ -31,12 +31,12 @@ Every quantity in the model is a real SI value. There are no scaled or dimension
 | Particle velocity | u = ∂ξ/∂t | m/s | derived |
 | Acoustic (gauge) pressure | p | Pa | derived |
 | Position along pipe | x | m | 0 … L |
-| Pipe length | L | m | 0.20 – 1.00 (default 0.50) |
+| Pipe length | L | m | 0.50 – 2.00 (default 1.00) |
 | Speed of sound | c | m/s | 343 (fixed) |
 | Air density | ρ | kg/m³ | 1.204 (fixed) |
 | Characteristic impedance | ρc | Pa·s/m | 413 |
 | Bulk modulus | ρc² | Pa | 1.42 × 10⁵ |
-| Drive frequency | f | Hz | ~85 – 2800 |
+| Drive frequency | f | Hz | ~21 – 2916 |
 | Quality factor of the fundamental | Q₁ | — | 12; harmonic h has Qₕ = h·Q₁ |
 
 `c` and `ρ` are held fixed deliberately. Making the sound speed adjustable would let a learner

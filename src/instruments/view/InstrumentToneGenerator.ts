@@ -34,6 +34,9 @@ const RAMP_TIME_CONSTANT_S: number = INSTRUMENT_TONE_GENERATOR_SETTINGS.RAMP_TIM
 
 type Voice = { readonly oscillator: OscillatorNode; readonly gain: GainNode };
 
+/**
+ * @memoryLeakRequires webaudio a tambo SoundGenerator with Web Audio oscillators; needs a live audio graph and view node.
+ */
 export class InstrumentToneGenerator extends SoundGenerator {
   private readonly model: InstrumentsModel;
   private voices: Voice[] | null = null;

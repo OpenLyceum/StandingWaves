@@ -74,7 +74,7 @@ and the marker has a single scalar coordinate.
 
 ## Compliance carve-outs
 
-- `memory-leak:InstrumentToneGenerator` — tambo SoundGenerator with Web Audio oscillators; needs a live associated view node and audio graph.
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
 
 ## Testing
 

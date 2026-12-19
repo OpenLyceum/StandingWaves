@@ -103,7 +103,7 @@ export class ReflectionScreenView extends ScreenView {
 
     // One position-axis title for the whole stack, under whichever assembly is
     // lowest. Two assemblies mean two pairs of strips, but only one physical axis.
-    const axisLabel = new Text(StringManager.getInstance().getAxes().positionAlongPipeStringProperty, {
+    const axisLabel = new Text(StringManager.getInstance().getAxesStrings().positionAlongPipeStringProperty, {
       font: AXIS_TITLE_FONT,
       fill: StandingWavesColors.textColorProperty,
       maxWidth: PIPE_VIEW_LENGTH * REFLECTION_SCREEN_VIEW_SETTINGS.AXIS_LABEL_MAX_WIDTH_FACTOR,

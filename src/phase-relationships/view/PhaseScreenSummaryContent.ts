@@ -8,6 +8,7 @@
  */
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { WaveDirection } from "../../common/model/acoustics.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -45,7 +46,7 @@ export class PhaseScreenSummaryContent extends ScreenSummaryContent {
           sentences.push(density);
         }
         if (showPair) {
-          sentences.push(neighbourPair.replace("{{value}}", toFixed(pairLag, 0)));
+          sentences.push(StringUtils.fillIn(neighbourPair, { value: toFixed(pairLag, 0) }));
         }
         return sentences.join(" ");
       },

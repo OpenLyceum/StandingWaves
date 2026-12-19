@@ -1,3 +1,4 @@
+import { StringUtils } from "scenerystack/phetcommon";
 import { PHASE_CONTROL_PANEL_SETTINGS } from "../../StandingWavesConstants.js";
 /**
  * PhaseControlPanel.ts
@@ -90,7 +91,7 @@ export class PhaseControlPanel extends StandingWavesPanel {
       model.wavelengthProperty.range,
       {
         accessibleName: a11y.controls.wavelengthStringProperty,
-        valuePattern: strings.getUnits().metresStringProperty,
+        valuePattern: strings.getUnitStrings().metresStringProperty,
         decimals: 2,
         delta: PHASE_CONTROL_PANEL_SETTINGS.WAVELENGTH_CONTROL_DELTA,
         trackWidth: PANEL_WIDTH - 70,
@@ -157,7 +158,7 @@ export class PhaseControlPanel extends StandingWavesPanel {
     // relation the whole screen is about, so it should be a number on screen and
     // not only a symbol in an equation.
     const impedanceValueProperty = new DerivedProperty([phase.impedanceValueStringProperty], (pattern: string) =>
-      pattern.replace("{{value}}", toFixed(CHARACTERISTIC_IMPEDANCE, 0)),
+      StringUtils.fillIn(pattern, { value: toFixed(CHARACTERISTIC_IMPEDANCE, 0) }),
     );
     const impedanceNote = new VBox({
       align: "left",

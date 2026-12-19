@@ -80,7 +80,7 @@ export class PhaseScreenView extends ScreenView {
     this.model = model;
 
     const strings = StringManager.getInstance();
-    const quantities = strings.getQuantities();
+    const quantities = strings.getQuantitiesStrings();
     const phase = strings.getPhaseStrings();
     const a11y = strings.getPhaseA11yStrings();
 
@@ -237,7 +237,7 @@ export class PhaseScreenView extends ScreenView {
     };
     model.referencePositionProperty.link(onReferencePosition);
 
-    const axisLabel = new Text(strings.getAxes().positionAlongPipeStringProperty, {
+    const axisLabel = new Text(strings.getAxesStrings().positionAlongPipeStringProperty, {
       font: AXIS_TITLE_FONT,
       fill: StandingWavesColors.textColorProperty,
       maxWidth: PIPE_VIEW_LENGTH * PHASE_SCREEN_VIEW_SETTINGS.AXIS_LABEL_MAX_WIDTH_FACTOR,

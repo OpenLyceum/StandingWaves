@@ -1,3 +1,4 @@
+import { StringUtils } from "scenerystack/phetcommon";
 import { HARMONIC_SPECTRUM_NODE_SETTINGS } from "../../StandingWavesConstants.js";
 /**
  * HarmonicSpectrumNode.ts
@@ -141,8 +142,8 @@ export class HarmonicSpectrumNode extends Node {
       xRange: new Range(0, MAX_FREQUENCY_HZ),
       yRange: new Range(0, MAX_RELATIVE_AMPLITUDE),
       xSpacing: HARMONIC_SPECTRUM_NODE_SETTINGS.FRAME_X_SPACING,
-      xLabel: strings.getAxes().frequencyStringProperty,
-      yLabel: strings.getAxes().relativeAmplitudeStringProperty,
+      xLabel: strings.getAxesStrings().frequencyStringProperty,
+      yLabel: strings.getAxesStrings().relativeAmplitudeStringProperty,
       showZeroLine: false,
       createXTickLabel: (value: number) =>
         new Text(`${value}`, { font: TICK_FONT, fill: StandingWavesColors.axisColorProperty }),
@@ -215,9 +216,10 @@ export class HarmonicSpectrumNode extends Node {
     });
 
     const harmonicResponse = (harmonic: number): string =>
-      a11y.controls.harmonicResponseStringProperty.value
-        .replace("{{harmonic}}", `${harmonic}`)
-        .replace("{{frequency}}", toFixed(pipe.getModeFrequency(harmonic), 0));
+      StringUtils.fillIn(a11y.controls.harmonicResponseStringProperty, {
+        harmonic: `${harmonic}`,
+        frequency: toFixed(pipe.getModeFrequency(harmonic), 0),
+      });
 
     // Arrow keys walk the modes the pipe has, in either direction; Home and End jump
     // to the ends of the visible ladder.
@@ -287,15 +289,15 @@ export class HarmonicSpectrumNode extends Node {
       return;
     }
     const strings = StringManager.getInstance();
-    this.message.string = strings
-      .getInstrumentsStrings()
-      .noModeHereStringProperty.value.replace("{{harmonic}}", `${harmonic}`);
+    this.message.string = StringUtils.fillIn(strings.getInstrumentsStrings().noModeHereStringProperty, {
+      harmonic: `${harmonic}`,
+    });
     this.message.centerX = this.frame.viewWidth / 2;
     this.message.visible = true;
     responder.addAccessibleResponse(
-      strings
-        .getInstrumentsA11yStrings()
-        .controls.noModeResponseStringProperty.value.replace("{{harmonic}}", `${harmonic}`),
+      StringUtils.fillIn(strings.getInstrumentsA11yStrings().controls.noModeResponseStringProperty, {
+        harmonic: `${harmonic}`,
+      }),
     );
     this.clearMessageTimer();
     this.messageTimer = stepTimer.setTimeout(() => {

@@ -55,9 +55,9 @@ export class StandingWavesControlPanel extends StandingWavesPanel {
   public constructor(model: StandingWavesModel) {
     const strings = StringManager.getInstance();
     const standingWaves = strings.getStandingWavesStrings();
-    const terminations = strings.getTerminations();
-    const shared = strings.getSharedControls();
-    const units = strings.getUnits();
+    const terminations = strings.getTerminationsStrings();
+    const shared = strings.getControlStrings();
+    const units = strings.getUnitStrings();
     const a11y = strings.getStandingWavesA11yStrings();
     const pipe = model.pipe;
 

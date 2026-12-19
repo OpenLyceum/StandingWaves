@@ -60,8 +60,8 @@ export class StandingWavesScreenSummaryContent extends ScreenSummaryContent {
         const state = !isDriving
           ? silent
           : atResonance
-            ? atPattern.replace("{{harmonic}}", `${harmonic}`).replace("{{frequency}}", hertz)
-            : offPattern.replace("{{frequency}}", hertz);
+            ? StringUtils.fillIn(atPattern, { harmonic: `${harmonic}`, frequency: hertz })
+            : StringUtils.fillIn(offPattern, { frequency: hertz });
         const sweepState = isSweeping ? `${sweeping} ${state}` : state;
         return showDensity ? `${sweepState} ${density}` : sweepState;
       },

@@ -1,3 +1,4 @@
+import { StringUtils } from "scenerystack/phetcommon";
 import { PLAY_PANEL_SETTINGS } from "../../StandingWavesConstants.js";
 /**
  * PlayPanel.ts
@@ -87,10 +88,9 @@ export class PlayPanel extends StandingWavesPanel {
         ...InstrumentPresetValues.map(presetNameProperty),
       ],
       () =>
-        instruments.compareWithStringProperty.value.replace(
-          "{{instrument}}",
-          presetNameProperty(model.partnerPresetProperty.value).value,
-        ),
+        StringUtils.fillIn(instruments.compareWithStringProperty, {
+          instrument: presetNameProperty(model.partnerPresetProperty.value).value,
+        }),
     );
     const compareCheckbox = new Checkbox(model.showPartnerProperty, label(compareLabelProperty), {
       ...checkboxOptions,

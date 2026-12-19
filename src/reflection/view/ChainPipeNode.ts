@@ -79,7 +79,7 @@ export class ChainPipeNode extends Node {
 
     const strings = StringManager.getInstance();
     const reflection = strings.getReflectionStrings();
-    const quantities = strings.getQuantities();
+    const quantities = strings.getQuantitiesStrings();
 
     const isClosed = chain.farEnd === EndCondition.CLOSED;
 

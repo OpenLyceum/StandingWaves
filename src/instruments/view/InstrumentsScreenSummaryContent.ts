@@ -50,25 +50,26 @@ export class InstrumentsScreenSummaryContent extends ScreenSummaryContent {
           ? details.allHarmonicsStringProperty.value
           : details.oddHarmonicsStringProperty.value;
         const sentences = [
-          pattern
-            .replace("{{instrument}}", presetNameProperty(model.presetProperty.value).value)
-            .replace("{{frequency}}", StringUtils.toFixedLTR(fundamental, 0)),
+          StringUtils.fillIn(pattern, {
+            instrument: presetNameProperty(model.presetProperty.value).value,
+            frequency: StringUtils.toFixedLTR(fundamental, 0),
+          }),
         ];
 
         const harmonic = model.soundingHarmonicProperty.value;
         if (harmonic !== 1) {
           sentences.push(
-            details.soundingStringProperty.value
-              .replace("{{harmonic}}", `${harmonic}`)
-              .replace("{{frequency}}", StringUtils.toFixedLTR(harmonic * fundamental, 0)),
+            StringUtils.fillIn(details.soundingStringProperty, {
+              harmonic: `${harmonic}`,
+              frequency: StringUtils.toFixedLTR(harmonic * fundamental, 0),
+            }),
           );
         }
         if (model.showPartnerProperty.value) {
           sentences.push(
-            details.comparingStringProperty.value.replace(
-              "{{instrument}}",
-              presetNameProperty(model.partnerPresetProperty.value).value,
-            ),
+            StringUtils.fillIn(details.comparingStringProperty, {
+              instrument: presetNameProperty(model.partnerPresetProperty.value).value,
+            }),
           );
         }
         return sentences.join(" ");

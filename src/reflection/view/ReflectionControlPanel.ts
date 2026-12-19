@@ -36,7 +36,7 @@ export class ReflectionControlPanel extends StandingWavesPanel {
   public constructor(model: ReflectionModel) {
     const strings = StringManager.getInstance();
     const reflection = strings.getReflectionStrings();
-    const ends = strings.getEnds();
+    const ends = strings.getEndsStrings();
     const a11y = strings.getReflectionA11yStrings();
 
     const farEndLabel = new Text(reflection.farEndStringProperty, {

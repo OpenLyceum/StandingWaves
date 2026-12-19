@@ -103,7 +103,7 @@ export class InstrumentsScreenView extends ScreenView {
     this.model = model;
     const pipe = model.pipe;
     const strings = StringManager.getInstance();
-    const quantities = strings.getQuantities();
+    const quantities = strings.getQuantitiesStrings();
     const instruments = strings.getInstrumentsStrings();
 
     // One PipeNode per termination the presets use, swapped by visibility so the end
@@ -213,19 +213,21 @@ export class InstrumentsScreenView extends ScreenView {
     // ── The two facts, in words ───────────────────────────────────────────────
     const fundamentalProperty = new DerivedProperty(
       [pipe.fundamentalFrequencyProperty, instruments.fundamentalLabelStringProperty],
-      (frequency: number, pattern: string) => pattern.replace("{{value}}", StringUtils.toFixedLTR(frequency, 0)),
+      (frequency: number, pattern: string) =>
+        StringUtils.fillIn(pattern, { value: StringUtils.toFixedLTR(frequency, 0) }),
     );
     const lengthProperty = new DerivedProperty(
       [pipe.pipeLengthProperty, instruments.lengthLabelStringProperty],
-      (length: number, pattern: string) => pattern.replace("{{value}}", StringUtils.toFixedLTR(length, 2)),
+      (length: number, pattern: string) => StringUtils.fillIn(pattern, { value: StringUtils.toFixedLTR(length, 2) }),
     );
     const seriesProperty = createHarmonicSeriesLabelProperty(pipe);
     const soundingProperty = new DerivedProperty(
       [model.soundingHarmonicProperty, pipe.fundamentalFrequencyProperty, instruments.soundingLabelStringProperty],
       (harmonic: number, fundamental: number, pattern: string) =>
-        pattern
-          .replace("{{harmonic}}", `${harmonic}`)
-          .replace("{{value}}", StringUtils.toFixedLTR(harmonic * fundamental, 0)),
+        StringUtils.fillIn(pattern, {
+          harmonic: `${harmonic}`,
+          value: StringUtils.toFixedLTR(harmonic * fundamental, 0),
+        }),
     );
 
     const readout = new VBox({

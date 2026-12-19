@@ -91,7 +91,7 @@ export class StringManager {
   }
 
   /** Names of the three acoustic quantities — the sim's whole vocabulary. */
-  public getQuantities() {
+  public getQuantitiesStrings() {
     return stringProperties.quantities;
   }
 
@@ -101,27 +101,27 @@ export class StringManager {
   }
 
   /** Axis titles shared by the trace strips and the spectrum. */
-  public getAxes() {
+  public getAxesStrings() {
     return stringProperties.axes;
   }
 
   /** "Closed" / "Open", for labelling a single pipe end. */
-  public getEnds() {
+  public getEndsStrings() {
     return stringProperties.ends;
   }
 
   /** Names of the three termination pairs. */
-  public getTerminations() {
+  public getTerminationsStrings() {
     return stringProperties.terminations;
   }
 
   /** Control labels shared by more than one screen. */
-  public getSharedControls() {
+  public getControlStrings() {
     return stringProperties.controls;
   }
 
   /** Unit patterns, e.g. "{{value}} Hz". */
-  public getUnits() {
+  public getUnitStrings() {
     return stringProperties.units;
   }
 
@@ -163,6 +163,11 @@ export class StringManager {
   /** Accessibility strings for the Instruments screen. */
   public getInstrumentsA11yStrings() {
     return stringProperties.a11y.instruments;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**

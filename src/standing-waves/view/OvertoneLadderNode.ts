@@ -51,7 +51,7 @@ export class OvertoneLadderNode extends Node {
 
     const strings = StringManager.getInstance();
     const standingWaves = strings.getStandingWavesStrings();
-    const units = strings.getUnits();
+    const units = strings.getUnitStrings();
     const a11y = strings.getStandingWavesA11yStrings();
 
     const title = new Text(standingWaves.overtonesStringProperty, {
@@ -107,7 +107,9 @@ class LadderRung extends RectangularPushButton {
       [pipe.terminationProperty, pipe.pipeLengthProperty, hertzPattern, isAllowedProperty],
       (termination: PipeTermination, length: number, pattern: string, isAllowed: boolean) =>
         isAllowed
-          ? pattern.replace("{{value}}", StringUtils.toFixedLTR(modeFrequency(harmonic, termination, length), 0))
+          ? StringUtils.fillIn(pattern, {
+              value: StringUtils.toFixedLTR(modeFrequency(harmonic, termination, length), 0),
+            })
           : "—",
     );
 

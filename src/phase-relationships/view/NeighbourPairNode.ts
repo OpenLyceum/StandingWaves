@@ -1,3 +1,4 @@
+import { StringUtils } from "scenerystack/phetcommon";
 import { NEIGHBOUR_PAIR_NODE_SETTINGS } from "../../StandingWavesConstants.js";
 /**
  * NeighbourPairNode.ts
@@ -125,7 +126,7 @@ export class NeighbourPairNode extends Node {
     });
     const lagStringProperty = new DerivedProperty(
       [model.pairPhaseLagProperty, phase.phaseLagStringProperty],
-      (lag: number, pattern: string) => pattern.replace("{{value}}", toFixed(lag, 0)),
+      (lag: number, pattern: string) => StringUtils.fillIn(pattern, { value: toFixed(lag, 0) }),
     );
     const lagText = new Text(lagStringProperty, {
       font: LAG_FONT,

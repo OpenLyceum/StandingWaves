@@ -97,7 +97,7 @@ export class StandingWavesScreenView extends ScreenView {
     this.model = model;
     const pipe = model.pipe;
     const strings = StringManager.getInstance();
-    const quantities = strings.getQuantities();
+    const quantities = strings.getQuantitiesStrings();
 
     // ── The pipe ──────────────────────────────────────────────────────────────
     //
@@ -238,7 +238,7 @@ export class StandingWavesScreenView extends ScreenView {
       stack.addChild(strip);
       y += STRIP_HEIGHT + STRIP_SPACING;
     }
-    const axisLabel = new Text(strings.getAxes().positionAlongPipeStringProperty, {
+    const axisLabel = new Text(strings.getAxesStrings().positionAlongPipeStringProperty, {
       font: AXIS_TITLE_FONT,
       fill: StandingWavesColors.textColorProperty,
       maxWidth: PIPE_VIEW_LENGTH * STANDING_WAVES_SCREEN_VIEW_SETTINGS.AXIS_LABEL_MAX_WIDTH_FACTOR,

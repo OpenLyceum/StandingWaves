@@ -1,4 +1,4 @@
-# Model — Standing Waves
+# Standing Waves — Model
 
 This document describes the physics for an educator. Its companion,
 [implementation-notes.md](./implementation-notes.md), targets developers.
@@ -21,6 +21,13 @@ things that a picture of "sound as a wiggly line" hides:
 Everything the sim shows follows from two definitions and two boundary conditions. Nothing about
 the harmonic series is entered as data.
 
+| Screen | Model | What students do |
+|---|---|---|
+| **Reflection** | 80-mass spring chain, integrated | launch a pulse at a closed or open far end and compare it before and after reflection |
+| **Phase** | closed-form travelling wave | reverse the wave and see velocity and pressure go from in phase to opposite |
+| **Standing Waves** | driven bank of 12 damped modes | tune or sweep the drive, find resonances, read off nodes in ξ and p |
+| **Instruments** | the same modal bank, 20 modes | compare flute/clarinet and open/stopped organ pipes, use the register key, hear the tone |
+
 ## Quantities and units
 
 Every quantity in the model is a real SI value. There are no scaled or dimensionless stand-ins.
@@ -31,7 +38,7 @@ Every quantity in the model is a real SI value. There are no scaled or dimension
 | Particle velocity | u = ∂ξ/∂t | m/s | derived |
 | Acoustic (gauge) pressure | p | Pa | derived |
 | Position along pipe | x | m | 0 … L |
-| Pipe length | L | m | 0.50 – 2.00 (default 1.00) |
+| Pipe length | L | m | 0.50 – 2.00 (default 1.00; Instruments uses its presets' lengths) |
 | Speed of sound | c | m/s | 343 (fixed) |
 | Air density | ρ | kg/m³ | 1.204 (fixed) |
 | Characteristic impedance | ρc | Pa·s/m | 413 |
@@ -140,12 +147,13 @@ formula: with an image-source formula, the sign being demonstrated would be the 
 The chain is calibrated to the medium: with spacing a = L/(N−1), the stiffness ratio is set by
 k/m = (c/a)², so the chain carries waves at the true speed of sound.
 
-The launched pulse is a Gaussian in *displacement*, with velocities set to −c·∂ξ/∂x so that it
+The far end starts closed; the near end is the source. The launched pulse is a Gaussian in
+*displacement* of width 0.1 L, with velocities set to −c·∂ξ/∂x so that it
 travels one way only. Its pressure signature is therefore the gradient of a Gaussian: a rarefaction
 lobe and a compression lobe, compression leading. What reflection does to that ordering is the
 comparison the screen draws.
 
-**Known simplification — lattice dispersion.** A discrete chain is dispersive:
+**Lattice dispersion.** A discrete chain is dispersive:
 ω = 2√(k/m)·|sin(qa/2)| rather than the continuum ω = cq. Short-wavelength components therefore
 travel slower than long ones and a pulse slowly spreads over many round trips. This is a real
 property of the model, not a defect, and it is why the pulse is launched several lattice cells wide —
@@ -154,7 +162,8 @@ is meant to show.
 
 ### Phase — a travelling wave in closed form
 
-ξ(x,t) = A·cos(ωt ∓ kx), with u and p taken as exact analytic derivatives. No integration, no
+ξ(x,t) = A·cos(ωt ∓ kx), with u and p taken as exact analytic derivatives. The wavelength slider
+spans 0.25 L – 1.5 L (default one pipe length, so f = c/L = 343 Hz on the 1 m pipe). No integration, no
 reflections, no transients: the screen makes a claim about an *ideal* plane wave, and anything else
 on screen would only muddy it.
 
@@ -166,7 +175,8 @@ Each mode h carries its own amplitude obeying
 äₕ + (ωₕ/Qₕ)·ȧₕ + ωₕ²·aₕ = F·cos(Θ),     Qₕ = h·Q₁
 ```
 
-and the pipe is the sum Σ aₕ(t)·φₕ(x). Summing two counter-propagating waves instead would produce a
+and the pipe is the sum Σ aₕ(t)·φₕ(x) over the first 12 modes the termination allows. The screen
+starts with an open–open 1 m pipe driven at its fundamental. Summing two counter-propagating waves instead would produce a
 perfect standing wave at *any* frequency, which is precisely the thing that is not true of a real
 pipe. This way two behaviours come out for free rather than being animated by hand:
 
@@ -186,7 +196,8 @@ the nodes visibly swam back and forth through each cycle. With Qₕ = h·Q₁ it
 the nodes hold within about ±0.02 L while the mode is above half its peak. A lossy pipe is never a
 *perfect* standing wave: at the instant the resonant mode passes through zero, only the small
 off-resonant remainder is left, and its zeros are elsewhere. Two further consequences: every
-resonance is the same f₁/Q₁ ≈ 14 Hz wide, and the resonant displacement falls as 1/h.
+resonance on a given pipe is the same f₁/Q₁ wide (≈ 14 Hz on the default pipe), and the resonant
+displacement falls as 1/h.
 
 The frequency slider covers 0.5 f₁ to 8.5 f₁ of the **current** pipe
 (`PipeModalModel.driveFrequencyRangeProperty`), so harmonic h always sits at the same place on the
@@ -234,9 +245,18 @@ the stopped end of a clarinet can excite the whole odd-harmonic ladder.
 
 ### Instruments — the same pipe, four ways
 
-Four presets, each nothing more than a length and a termination. The flute and the clarinet are
+Four presets, each nothing more than a length and a termination:
+
+| Preset | Length | Termination | f₁ |
+|---|---|---|---|
+| Flute (default) | 0.60 m | open–open | 286 Hz |
+| Clarinet | 0.60 m | closed–open | 143 Hz |
+| Open organ pipe | 1.22 m | open–open | 141 Hz |
+| Stopped organ pipe | 1.22 m | closed–open | 70 Hz |
+
+Each preset has a same-length partner with the other termination. The flute and the clarinet are
 deliberately given the **same bore length**, so that the octave and the missing harmonics are visibly
-attributable to the termination alone.
+attributable to the termination alone. The modal bank here carries 20 modes.
 
 Bar heights in the spectrum are the pipe's own resonant response under an equal-per-mode excitation,
 which falls as Qₕ/ωₕ² ∝ 1/h. That rolloff is derived, not a timbre curve drawn to look plausible.
@@ -256,11 +276,6 @@ sounding mode). A tone at f can only contain multiples of f, and the pipe only r
 has modes at. On the fundamental this gives the textbook series: 1, 1/3, 1/5, … for a stopped pipe (a
 square wave) and 1, 1/2, 1/3, … for an open one (a sawtooth). It sounds only while the clock runs.
 
-**Known simplifications.** A real clarinet is not a cylinder with a rigid cap, a real flute has an
-embouchure hole rather than a plain open end, and both have end corrections that flatten the ideal
-frequencies by a few percent. Neither the reed's nor the jet's own harmonic envelope is modelled. What
-survives all of that — *which* harmonics a pipe supports and *where* its fundamental sits — is exactly
-what the screen is about.
 
 ## Slow motion
 
@@ -285,6 +300,25 @@ Slow, selected by default on the playback radios, multiplies those rates by 0.4:
 crossing takes about 11 s, and the default fundamental appears to oscillate at 0.34 Hz. The readouts
 still report the true frequencies; the default pipe says 171.5 Hz in either speed mode.
 
+## Simplifications and assumptions
+
+- **One-dimensional, linear, lossless air.** Plane waves only, small amplitudes, no viscous or
+  thermal losses in the travelling-wave and lattice screens. c = 343 m/s and ρ = 1.204 kg/m³
+  (air at 20 °C) are fixed.
+- **Ideal ends.** A closed end is perfectly rigid and an open end holds p = 0 exactly; there are no
+  end corrections, so real pipes sound a few percent flatter than c/2L or c/4L.
+- **Lattice dispersion** on Reflection (see above): the chain is a discretization, kept wide enough
+  that the spreading is invisible over a couple of round trips.
+- **Damping is a modelling choice.** Q₁ = 12 (real organ pipes: 30–50) and Qₕ = h·Q₁ rather than
+  the √f of wall losses, chosen for a findable resonance and a watchable build-up.
+- **Instruments are bores, not instruments.** A real clarinet is not a cylinder with a rigid cap, a
+  real flute has an embouchure hole rather than a plain open end, tone holes are absent, and neither
+  the reed's nor the jet's own harmonic envelope is modelled. What survives — *which* harmonics a
+  pipe supports and *where* its fundamental sits — is what the screen is about.
+- **Drawn displacements are exaggerated** so the crowding is visible; the system is linear, so this
+  changes no physics.
+- **Time is slowed** (see *Slow motion*); every frequency and readout is the true SI value.
+
 ## Where the numbers come from
 
 Assertions in `tests/` are anchored to textbook and published values rather than to the
@@ -296,3 +330,12 @@ implementation, so a wrong constant fails instead of being locked in:
 - the half-power points at fₕ ± f₁/2Q₁ and the build-up constant Q₁/(πf₁), the same for every mode;
 - energy conservation and the measured wave speed on the lattice;
 - and, most importantly, the reflection signs at each kind of end.
+
+## References
+
+- D. A. Russell, *Acoustics and Vibration Animations* (Penn State) — the displacement / velocity /
+  pressure animations whose colour palette the sim follows.
+- L. E. Kinsler, A. R. Frey, A. B. Coppens and J. V. Sanders, *Fundamentals of Acoustics* — plane
+  waves, specific acoustic impedance ρc, pipe resonances.
+- N. H. Fletcher and T. D. Rossing, *The Physics of Musical Instruments* — open and stopped pipes,
+  registers, flute and clarinet bores.

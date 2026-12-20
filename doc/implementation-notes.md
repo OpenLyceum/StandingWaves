@@ -1,14 +1,14 @@
-# Implementation notes — Standing Waves
+# Standing Waves — Implementation Notes
 
 Developer companion to [model.md](./model.md), which explains the physics.
 
-## The shape of the code
+## Architecture
 
 Four screens, three different kinds of model, one shared vocabulary.
 
 ```
 src/common/
-  TimeModel.ts               template-owned clock configured via TIMER_OPTIONS in StandingWavesConstants.ts
+  TimeModel.ts               template clock, configured by TIMER_OPTIONS in StandingWavesConstants.ts
   model/
     acoustics.ts             the sign conventions — u = ∂ξ/∂t, p = −ρc²∂ξ/∂x, p = ±ρc·u
     PipeTermination.ts       the three end pairs, and every consequence: fₕ, kₕ, which harmonics exist
@@ -24,7 +24,7 @@ src/preferences/             StandingWavesPreferencesModel.ts, StandingWavesPref
 
 There is deliberately **no shared screen model**. A lattice, a closed form and a modal bank have
 almost no state in common, so what is shared are pure modules plus one model (`PipeModalModel`) that
-two screens compose.
+two screens compose (12 modes on Standing Waves, `INSTRUMENTS_MODE_COUNT` = 20 on Instruments).
 
 ### `acoustics.ts` is the single source of the signs
 
@@ -42,7 +42,9 @@ at half-integers and lose the "odd harmonics" statement entirely.
 `modeWavenumber` is derived from `modeFrequency` rather than written out per case, so the two can
 never disagree about where a mode sits.
 
-## Integrator choices
+## Key design decisions
+
+### Two integrators, on purpose
 
 Two different integrators, for two different reasons — worth not "unifying".
 
@@ -59,20 +61,20 @@ Sub-stepped so the fastest mode present takes steps of at most `MAX_PHASE_STEP` 
 phase: the top of the ladder is two orders of magnitude faster than the fundamental, and a step sized
 for the fundamental would integrate it into nonsense.
 
-## Accumulated phase, not ωt
+### Accumulated phase, not ωt
 
 Both the modal bank and the Phase screen integrate `Θ += ω·dt` rather than computing `ωt`. Dragging
 the frequency or wavelength slider then changes the *rate* of a continuous phase instead of
 discontinuously relocating the wave. Same trick as `Resonance`'s `drivingPhaseProperty`.
 
-## Slow motion lives in the screen models
+### Slow motion lives in the screen models
 
 Each screen model converts a frame's wall-clock `dt` into model seconds
 (`REFLECTION_TIME_SCALE`, `PHASE_TIME_SCALE`, `HARMONIC_TIME_SCALE`, `INSTRUMENTS_TIME_SCALE`) and clamps it with `MAX_FRAME_DT_S` so a
 backgrounded tab cannot hand over one enormous `dt`. **Do not** "fix" the animation speed by scaling
 `c` or `fₕ` instead: every readout in the sim would start lying.
 
-`src/common/TimeModel.ts` is template-owned and configured via `TIMER_OPTIONS` in
+`src/common/TimeModel.ts` is configured by `TIMER_OPTIONS` in
 `src/StandingWavesConstants.ts` (Normal = 1, Slow = 0.4, starting on Slow). Because each screen
 model pre-scales `dt` by its screen time scale and `timer.speedMultiplier`, it advances the clock
 with `timer.advance(modelDt)` rather than the speed-scaling `timer.step()`. Each screen's
@@ -154,7 +156,9 @@ and arrows are disabled while it runs. The sweep itself lives in the model, not 
 Two Slider quirks the control works around, both caught by the listener-count leak test: given a
 range Property and no `enabledRangeProperty`, Slider adopts the range as its enabled range and
 **disposes it**; and `SliderTrack` never disposes the `DerivedProperty` it hangs on the range. So
-the slider gets a local proxy of the model's range, which the control owns and disposes. When the frequency crosses into another harmonic's region, `PipeModalModel` clears the old modal
+the slider gets a local proxy of the model's range, which the control owns and disposes.
+
+When the frequency crosses into another harmonic's region, `PipeModalModel` clears the old modal
 state and lets the new mode build from rest; otherwise a low harmonic can clip a high harmonic's
 trace for several seconds.
 
@@ -200,6 +204,11 @@ between rungs and after a ring-down. They rebuild only when that Property (or th
 length) changes, not per frame, and `NodeMarkersNode` calls `child.disposeSubtree()` on each old
 marker before rebuilding so caption `Text` nodes bound to string Properties do not leak.
 
+The Phase screen's reference marker moves left/right only: `ReferenceMarkerNode` feeds a
+`KeyboardDragListener` (`keyboardDragDirection: "leftRight"`) through a private `Vector2Property`
+mirrored onto the scalar position, so the listener never needs a `drag:` callback (which can fire
+after the pointer is cleared under keyboard fuzzing).
+
 On the Instruments screen, `HarmonicSpectrumNode` supports keyboard navigation via arrows to step
 through supported modes and `Home`/`End` to jump to the lowest/highest visible mode. Both shortcuts
 are declared once in `src/instruments/view/HarmonicSpectrumHotkeyData.ts` (`STEP`, `JUMP_TO_END`)
@@ -208,8 +217,7 @@ cannot drift.
 
 ## Testing
 
-Vitest unit suite (`npm test`, requires Node ≥ 26 — see `.nvmrc`); `happy-dom`, template
-`tests/setup.ts`:
+Vitest with `happy-dom` and the template `tests/setup.ts`:
 
 | Path | Covers |
 |---|---|
@@ -224,16 +232,6 @@ Vitest unit suite (`npm test`, requires Node ≥ 26 — see `.nvmrc`); `happy-do
 | `tests/instrumentPresets.test.ts` | the flute/clarinet octave and their harmonic sets; same-length partners; the register key (octave on an open pipe, twelfth on a stopped one); the tone's square-wave / sawtooth partials |
 | `tests/TimeModel.test.ts`, `tests/SpeedMode.test.ts` | template `TimeModel` options API and Slow-by-default speed multiplier across all four screens |
 | `tests/memory-leak.test.ts` | model collection after dispose; view nodes releasing linked Properties |
-
-Additional verification harnesses (template-owned):
-
-- Architecture & dead-code checks: `npm run check:architecture` (dependency-cruiser),
-  `npm run test:architecture` (`tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`),
-  `npm run check:unused` (knip).
-- Leak soaks (run by hand, not in CI): `npm run test:soak` runs both
-  `npm run test:soak:headless` (`tests/soak/headless.soak.ts` + `tests/helpers/headlessSoak.ts`) and
-  `npm run test:soak:browser` (`tests/soak/browser.spec.ts`).
-- Playwright fuzzing: `npm run test:fuzz` (`test:fuzz:quick`, `test:fuzz:long` via `tests/fuzz/fuzz.spec.ts`).
 
 Two habits worth keeping:
 
@@ -250,11 +248,7 @@ dominated by the small, nearly in-phase off-resonant modes. Shape assertions mus
 the mode's extremum — see `settleAtPeak()` in `tests/PipeModalModel.test.ts`. Two tests failed this way
 before the helper existed.
 
-## Commands
+## Query parameters
 
-```bash
-npm run lint && npm run check && npm run check:architecture && npm run build && npm test
-```
-
-Use `?screens=1` … `?screens=4` to open one screen directly. `?showVelocityTrace=true` adds the
-velocity curve on the screens where it is optional.
+`?screens=1` … `?screens=4` opens one screen directly. The sim's own `?showVelocityTrace=true`
+(public; also a Preference) adds the velocity curve on the screens where it is optional.

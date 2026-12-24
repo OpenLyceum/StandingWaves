@@ -162,7 +162,7 @@ export class HarmonicSpectrumNode extends Node {
     });
     const barOptions = {
       barWidth: BAR_WIDTH,
-      pointToPaintableFields: () => ({ fill: StandingWavesColors.pressureColorProperty.value }),
+      pointToPaintableFields: () => ({ fill: StandingWavesColors.pressureColorProperty }),
     };
     this.otherBars = new BarPlot(this.frame.chartTransform, [], { ...barOptions, opacity: DIMMED_OPACITY });
     this.soundingBars = new BarPlot(this.frame.chartTransform, [], barOptions);
@@ -258,6 +258,12 @@ export class HarmonicSpectrumNode extends Node {
     pipe.pipeLengthProperty.link(rebuild);
     model.soundingHarmonicProperty.link(rebuild);
 
+    // "No mode here" is about the pipe it was asked of, so it goes as soon as the
+    // instrument or the note changes, by whatever route.
+    const onNoteChange = (): void => this.hideMessage();
+    model.presetProperty.lazyLink(onNoteChange);
+    model.soundingHarmonicProperty.lazyLink(onNoteChange);
+
     const partnerSpecProperty = new DerivedProperty([model.partnerPresetProperty], (preset: InstrumentPreset) =>
       specFor(preset),
     );
@@ -272,6 +278,8 @@ export class HarmonicSpectrumNode extends Node {
       pipe.terminationProperty.unlink(rebuild);
       pipe.pipeLengthProperty.unlink(rebuild);
       model.soundingHarmonicProperty.unlink(rebuild);
+      model.presetProperty.unlink(onNoteChange);
+      model.soundingHarmonicProperty.unlink(onNoteChange);
       model.showPartnerProperty.unlink(onShowPartner);
       partnerSpecProperty.unlink(updateGhost);
       partnerSpecProperty.dispose();

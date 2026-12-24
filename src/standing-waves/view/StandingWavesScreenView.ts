@@ -137,7 +137,7 @@ export class StandingWavesScreenView extends ScreenView {
       slabCount: PARTICLE_COUNT,
       displacementAt: drawnDisplacementAt,
       densityAt: (fraction) => {
-        const scale = pipe.resonantPressureAmplitude(this.referenceHarmonic());
+        const scale = pipe.resonantPressureAmplitude(pipe.referenceHarmonic);
         return scale > 0 ? pipe.pressureAt(fraction * pipe.pipeLengthProperty.value) / scale : 0;
       },
       fillColorProperty: StandingWavesColors.pressureColorProperty,
@@ -238,7 +238,7 @@ export class StandingWavesScreenView extends ScreenView {
       stack.addChild(strip);
       y += STRIP_HEIGHT + STRIP_SPACING;
     }
-    const axisLabel = new Text(strings.getAxesStrings().positionAlongPipeStringProperty, {
+    const axisLabel = new Text(strings.getAxesStrings().fractionAlongPipeStringProperty, {
       font: AXIS_TITLE_FONT,
       fill: StandingWavesColors.textColorProperty,
       maxWidth: PIPE_VIEW_LENGTH * STANDING_WAVES_SCREEN_VIEW_SETTINGS.AXIS_LABEL_MAX_WIDTH_FACTOR,
@@ -333,18 +333,16 @@ export class StandingWavesScreenView extends ScreenView {
 
   /**
    * Displacement that reaches the top of the strip (m): the resonant amplitude of
-   * the harmonic nearest the drive.
-   *
-   * Falls back to the fundamental's resonant amplitude when the drive is nowhere
-   * near a mode, so the scale stays finite and the sliver stays a sliver.
+   * the harmonic the pipe is driven near, or was when it was left to ring.
    */
   private currentDisplacementScale(): number {
-    return TRACE_HEADROOM * this.model.pipe.resonantAmplitude(this.referenceHarmonic());
+    return TRACE_HEADROOM * this.model.pipe.resonantAmplitude(this.model.pipe.referenceHarmonic);
   }
 
-  /** Velocity scale (m/s): the resonant amplitude times the drive's ω. */
+  /** Velocity scale (m/s): the resonant amplitude times that harmonic's own ω. */
   private currentVelocityScale(): number {
-    const omega = 2 * Math.PI * this.model.pipe.driveFrequencyProperty.value;
+    const pipe = this.model.pipe;
+    const omega = 2 * Math.PI * pipe.getModeFrequency(pipe.referenceHarmonic);
     return this.currentDisplacementScale() * omega;
   }
 
@@ -354,16 +352,7 @@ export class StandingWavesScreenView extends ScreenView {
    * well as the amplitude, or a high harmonic would slam into the top of the strip.
    */
   private currentPressureScale(): number {
-    return TRACE_HEADROOM * this.model.pipe.resonantPressureAmplitude(this.referenceHarmonic());
-  }
-
-  /**
-   * The harmonic the trace scales are set by: the one nearest the drive, or the
-   * fundamental when the drive is nowhere near a mode the pipe has.
-   */
-  private referenceHarmonic(): number {
-    const harmonic = this.model.pipe.nearestHarmonicProperty.value;
-    return Math.max(harmonic, 1);
+    return TRACE_HEADROOM * this.model.pipe.resonantPressureAmplitude(this.model.pipe.referenceHarmonic);
   }
 
   public override dispose(): void {

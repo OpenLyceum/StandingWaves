@@ -79,6 +79,7 @@ import {
   PIPE_LENGTH_DEFAULT_M,
   PIPE_LENGTH_RANGE_M,
   RESONANCE_BANDWIDTH_FRACTION,
+  RINGING_MIN_FRACTION,
   STANDING_MODE_HYSTERESIS,
   STANDING_MODE_MAX_IMPURITY,
   STANDING_MODE_MIN_FRACTION,
@@ -118,6 +119,26 @@ const MAX_PHASE_STEP: number = PIPE_MODAL_MODEL_SETTINGS.MAX_PHASE_STEP;
 
 /** Hard cap on RK4 sub-steps per frame so a huge drive ω under fuzz cannot hang. */
 const MAX_SUB_STEPS: number = PIPE_MODAL_MODEL_SETTINGS.MAX_SUB_STEPS;
+
+/**
+ * What the air in the pipe is doing, as the badge and the screen summary report it.
+ * It combines the drive with the wave actually present, since the drive frequency
+ * alone cannot tell a full pipe from one that is still filling or dying away.
+ */
+export const ResonanceState = {
+  /** Driven, but outside every resonance band. */
+  OFF_RESONANCE: "offResonance",
+  /** Driven inside a resonance band whose standing wave has not formed yet. */
+  BUILDING_UP: "buildingUp",
+  /** Driven inside a resonance band and holding that mode's standing wave. */
+  AT_RESONANCE: "atResonance",
+  /** Not driven, with the wave still dying away. */
+  RINGING_DOWN: "ringingDown",
+  /** Not driven, and still. */
+  SILENT: "silent",
+} as const;
+
+export type ResonanceState = (typeof ResonanceState)[keyof typeof ResonanceState];
 
 export type PipeModalModelOptions = {
   /** Initial termination. Defaults to open–open, the plain flute/organ case. */
@@ -188,6 +209,15 @@ export class PipeModalModel {
   public readonly standingModeProperty: TReadOnlyProperty<number>;
   private readonly standingModeNumberProperty: NumberProperty;
 
+  /** Whether any mode is still moving by at least {@link RINGING_MIN_FRACTION}. */
+  private readonly hasWaveProperty: BooleanProperty;
+
+  /** Whether the pipe is off resonance, building up, resonating, ringing down or silent. */
+  public readonly resonanceStateProperty: TReadOnlyProperty<ResonanceState>;
+
+  /** Harmonic nearest the drive when the driver was last switched off. */
+  private ringingHarmonic = 1;
+
   /** Quality factor Q₁ of the fundamental; harmonic h has h·Q₁. */
   public readonly qualityFactor: number;
 
@@ -234,6 +264,7 @@ export class PipeModalModel {
     this.stateChangeCountProperty = new NumberProperty(0);
     this.standingModeNumberProperty = new NumberProperty(0);
     this.standingModeProperty = this.standingModeNumberProperty;
+    this.hasWaveProperty = new BooleanProperty(false);
 
     this.amplitudes = new Float64Array(this.modeCount);
     this.rates = new Float64Array(this.modeCount);
@@ -275,6 +306,26 @@ export class PipeModalModel {
       },
     );
 
+    this.resonanceStateProperty = new DerivedProperty(
+      [
+        this.isDrivingProperty,
+        this.isAtResonanceProperty,
+        this.nearestHarmonicProperty,
+        this.standingModeProperty,
+        this.hasWaveProperty,
+      ],
+      (isDriving: boolean, atResonance: boolean, nearest: number, standingMode: number, hasWave: boolean) => {
+        if (!isDriving) {
+          return hasWave ? ResonanceState.RINGING_DOWN : ResonanceState.SILENT;
+        }
+        if (!atResonance) {
+          return ResonanceState.OFF_RESONANCE;
+        }
+        // Another mode may still be ringing (a sweep leaves the last one behind).
+        return standingMode === nearest ? ResonanceState.AT_RESONANCE : ResonanceState.BUILDING_UP;
+      },
+    );
+
     // A pipe whose ladder moved out from under the drive, or whose modes no
     // longer exist, must not keep ringing in a mode it no longer has.
     this.terminationProperty.link(() => this.clearForbiddenModes());
@@ -285,18 +336,15 @@ export class PipeModalModel {
     //
     // Not during an automatic sweep: there the ring-down of the mode just passed
     // is part of what the learner is watching, and clearing it at each midpoint
-    // would snap the pipe still twice per harmonic.
+    // would snap the pipe still twice per harmonic. Nor with the driver off: an
+    // unused drive setting cannot disturb a pipe that is ringing on its own.
     let selectedHarmonic = this.nearestHarmonicProperty.value;
     this.nearestHarmonicProperty.link((harmonic: number) => {
       if (harmonic !== selectedHarmonic) {
         selectedHarmonic = harmonic;
-        if (this.isSweepingProperty.value) {
-          return;
+        if (this.isDrivingProperty.value && !this.isSweepingProperty.value) {
+          this.clearModes();
         }
-        this.amplitudes.fill(0);
-        this.rates.fill(0);
-        this.updateStandingMode();
-        this.stateChangeCountProperty.value++;
       }
     });
 
@@ -310,9 +358,33 @@ export class PipeModalModel {
     });
     this.isDrivingProperty.lazyLink((isDriving: boolean) => {
       if (!isDriving) {
+        this.ringingHarmonic = Math.max(this.nearestHarmonicProperty.value, 1);
         this.isSweepingProperty.value = false;
+      } else if (!this.isSweepingProperty.value && this.nearestHarmonicProperty.value !== this.ringingHarmonic) {
+        // The drive was moved to another harmonic while it was off: that mode builds
+        // up from rest, exactly as if the drive had been moved while running.
+        this.clearModes();
       }
     });
+  }
+
+  /**
+   * The harmonic that sets the scale the pipe is drawn on: the one nearest the drive
+   * or, while the driver is off, the one it was nearest when it stopped. Falls back
+   * to the drive's harmonic if a change of termination removed that mode.
+   */
+  public get referenceHarmonic(): number {
+    if (!this.isDrivingProperty.value && isModeAllowed(this.ringingHarmonic, this.terminationProperty.value)) {
+      return this.ringingHarmonic;
+    }
+    return Math.max(this.nearestHarmonicProperty.value, 1);
+  }
+
+  /** Frequency the air is oscillating at (Hz): the drive's, or the ringing mode's own. */
+  public get oscillationFrequency(): number {
+    return this.isDrivingProperty.value
+      ? this.driveFrequencyProperty.value
+      : this.getModeFrequency(this.referenceHarmonic);
   }
 
   /**
@@ -632,10 +704,13 @@ export class PipeModalModel {
     this.amplitudes.fill(0);
     this.rates.fill(0);
     this.standingModeNumberProperty.reset();
+    this.hasWaveProperty.reset();
     this.stateChangeCountProperty.reset();
   }
 
   public dispose(): void {
+    this.resonanceStateProperty.dispose();
+    this.hasWaveProperty.dispose();
     this.standingModeNumberProperty.dispose();
     this.isAtResonanceProperty.dispose();
     this.nearestHarmonicProperty.dispose();
@@ -648,6 +723,14 @@ export class PipeModalModel {
     this.driveFrequencyProperty.dispose();
     this.terminationProperty.dispose();
     this.pipeLengthProperty.dispose();
+  }
+
+  /** Brings the whole pipe to rest. */
+  private clearModes(): void {
+    this.amplitudes.fill(0);
+    this.rates.fill(0);
+    this.updateStandingMode();
+    this.stateChangeCountProperty.value++;
   }
 
   /** Silences any mode the current termination does not support. */
@@ -731,7 +814,7 @@ export class PipeModalModel {
     return worst;
   }
 
-  /** Recomputes {@link standingModeProperty} from the current modal state. */
+  /** Recomputes {@link standingModeProperty} and {@link hasWaveProperty} from the current modal state. */
   private updateStandingMode(): void {
     const envelopes: number[] = [];
     let dominant = 0;
@@ -757,6 +840,7 @@ export class PipeModalModel {
       }
     }
     this.standingModeNumberProperty.value = standingMode;
+    this.hasWaveProperty.value = dominantFraction >= RINGING_MIN_FRACTION;
   }
 
   /** Harmonic whose frequency is closest to `driveFrequency`, or 0 if none. */

@@ -115,6 +115,20 @@ export const INSTRUMENTS_TIME_SCALE = 1 / 300;
 /** Default Slow motion rate relative to each screen's normal clock rate. */
 const SLOW_MOTION_MULTIPLIER = 0.4;
 
+/**
+ * How far one press of the step button moves an oscillating pipe, as a fraction of
+ * its cycle: 15°, a change the eye can follow, with 24 presses to a full cycle. A
+ * fraction of the cycle rather than of a frame, and independent of the selected
+ * speed, so a step looks the same at every frequency.
+ */
+export const STEP_FORWARD_CYCLE_FRACTION = 1 / 24;
+
+/**
+ * How far one press of the step button moves the Reflection pulse, as a fraction of
+ * the pipe length: about 14 px, or 50 presses to cross the pipe.
+ */
+export const STEP_FORWARD_PIPE_FRACTION = 0.02;
+
 /** Every screen's timer: Normal and Slow speed radios (in display order), starting on Slow. */
 export const TIMER_OPTIONS = {
   initiallyPlaying: true,
@@ -245,6 +259,13 @@ export const STANDING_MODE_MAX_IMPURITY = 0.25;
  * the markers flicker.
  */
 export const STANDING_MODE_HYSTERESIS = 0.6;
+
+/**
+ * Fraction of a mode's resonant amplitude below which an undriven pipe counts as
+ * silent. On the trace strips 1% is under a pixel, so the pipe is called silent
+ * when it looks still — later than its node markers disappear.
+ */
+export const RINGING_MIN_FRACTION = 0.01;
 
 // ── Phase screen: the travelling wave ─────────────────────────────────────────
 
@@ -579,6 +600,18 @@ export const PHASE_MODEL_SETTINGS = {
   AMPLITUDE_M: 1e-3,
 } as const;
 
+/** Keyboard dragging of the Phase screen's reference point and neighbour pair. */
+export const PHASE_KEYBOARD_DRAG_SETTINGS = {
+  /** Distance moved per arrow-key step (m). */
+  DRAG_DELTA_M: 0.05,
+  /** Distance moved per step with Shift held (m). */
+  SHIFT_DRAG_DELTA_M: 0.01,
+  /** How long a key is held before it starts repeating (ms). */
+  MOVE_ON_HOLD_DELAY_MS: 400,
+  /** Interval between repeats of a held key (ms): about 2 s to cross the pipe. */
+  MOVE_ON_HOLD_INTERVAL_MS: 100,
+} as const;
+
 /** Settings for phase-relationships/view/NeighbourPairNode.ts. */
 export const NEIGHBOUR_PAIR_NODE_SETTINGS = {
   CONSTRUCTOR_BOTTOM_OFFSET: 3, // px
@@ -890,30 +923,6 @@ export const SWEEP_BUTTON_SETTINGS = {
   CONSTRUCTOR_Y_MARGIN: 5,
 } as const;
 
-/** Settings for standing-waves/model/StandingWavesModel.ts; units are documented per value. */
-export const MANUAL_TIME_STEP = {
-  /** Wall-clock interval advanced by Step Forward (s). */
-  SECONDS: 1 / 60,
-} as const;
-
-/** Settings for phase-relationships/model/PhaseModel.ts; units are documented per value. */
-export const PHASEMODEL_MANUAL_TIME_STEP = {
-  /** Wall-clock interval advanced by Step Forward (s). */
-  SECONDS: 1 / 60,
-} as const;
-
-/** Settings for instruments/model/InstrumentsModel.ts; units are documented per value. */
-export const INSTRUMENTSMODEL_MANUAL_TIME_STEP = {
-  /** Wall-clock interval advanced by Step Forward (s). */
-  SECONDS: 1 / 60,
-} as const;
-
-/** Settings for reflection/model/ReflectionModel.ts; units are documented per value. */
-export const REFLECTIONMODEL_MANUAL_TIME_STEP = {
-  /** Wall-clock interval advanced by Step Forward (s). */
-  SECONDS: 1 / 60,
-} as const;
-
 StandingWavesNamespace.register("StandingWavesConstants", {
   SCREEN_VIEW_MARGIN,
   PANEL_CORNER_RADIUS,
@@ -929,6 +938,8 @@ StandingWavesNamespace.register("StandingWavesConstants", {
   PHASE_TIME_SCALE,
   INSTRUMENTS_TIME_SCALE,
   SLOW_MOTION_MULTIPLIER,
+  STEP_FORWARD_CYCLE_FRACTION,
+  STEP_FORWARD_PIPE_FRACTION,
   TIMER_OPTIONS,
   CHAIN_MASS_COUNT,
   PULSE_WIDTH_FRACTION,
@@ -943,6 +954,7 @@ StandingWavesNamespace.register("StandingWavesConstants", {
   STANDING_MODE_MIN_FRACTION,
   STANDING_MODE_MAX_IMPURITY,
   STANDING_MODE_HYSTERESIS,
+  RINGING_MIN_FRACTION,
   PARTICLE_COUNT,
   PARTICLE_AMPLITUDE_SPACINGS,
   PHASE_WAVELENGTH_RANGE_FRACTION,

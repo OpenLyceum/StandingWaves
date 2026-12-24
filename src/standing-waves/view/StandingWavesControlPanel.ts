@@ -18,16 +18,17 @@ import { STANDING_WAVES_CONTROL_PANEL_SETTINGS } from "../../StandingWavesConsta
  * the bottom of the range to the top, so every resonance swells and fades in turn
  * and the pipe's selectivity shows without any dragging.
  *
- * The badge reports which of the two states the pipe is currently in, and it is
- * derived from the same model Property the physics uses, so it cannot disagree with
- * what the pipe is doing.
+ * The badge reports what the pipe is doing — off resonance, building up, at
+ * resonance, ringing down or silent — from the model's `resonanceStateProperty`, which
+ * follows the wave itself and not only the drive frequency.
  */
 
 import type { Property } from "scenerystack/axon";
 import { DerivedProperty } from "scenerystack/axon";
-import { type Node, Text, VBox } from "scenerystack/scenery";
+import { type Color, type Node, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
+import { ResonanceState } from "../../common/model/PipeModalModel.js";
 import { PipeTermination } from "../../common/model/PipeTermination.js";
 import { StandingWavesPanel } from "../../common/StandingWavesPanel.js";
 import { StandingWavesNumberControl } from "../../common/view/StandingWavesNumberControl.js";
@@ -170,25 +171,32 @@ export class StandingWavesControlPanel extends StandingWavesPanel {
     // ── The resonance badge ───────────────────────────────────────────────────
     const badgeTextProperty = new DerivedProperty(
       [
-        pipe.isAtResonanceProperty,
-        pipe.isDrivingProperty,
-        standingWaves.atResonanceStringProperty,
+        pipe.resonanceStateProperty,
         standingWaves.offResonanceStringProperty,
         standingWaves.buildingUpStringProperty,
+        standingWaves.atResonanceStringProperty,
+        standingWaves.ringingDownStringProperty,
+        standingWaves.silentStringProperty,
       ],
-      (atResonance: boolean, isDriving: boolean, at: string, off: string, building: string) => {
-        if (!isDriving) {
-          return building;
-        }
-        return atResonance ? at : off;
+      (state: ResonanceState, off: string, building: string, at: string, ringing: string, silent: string) => {
+        const labels: Record<ResonanceState, string> = {
+          [ResonanceState.OFF_RESONANCE]: off,
+          [ResonanceState.BUILDING_UP]: building,
+          [ResonanceState.AT_RESONANCE]: at,
+          [ResonanceState.RINGING_DOWN]: ringing,
+          [ResonanceState.SILENT]: silent,
+        };
+        return labels[state];
       },
     );
     const badgeColorProperty = new DerivedProperty(
-      [pipe.isAtResonanceProperty, pipe.isDrivingProperty],
-      (atResonance: boolean, isDriving: boolean) =>
-        atResonance && isDriving
-          ? StandingWavesColors.resonanceBadgeColorProperty.value
-          : StandingWavesColors.axisColorProperty.value,
+      [
+        pipe.resonanceStateProperty,
+        StandingWavesColors.resonanceBadgeColorProperty,
+        StandingWavesColors.axisColorProperty,
+      ],
+      (state: ResonanceState, resonanceColor: Color, axisColor: Color) =>
+        state === ResonanceState.AT_RESONANCE ? resonanceColor : axisColor,
     );
     const badge = new Text(badgeTextProperty, {
       font: BADGE_FONT,

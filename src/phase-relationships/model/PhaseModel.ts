@@ -1,4 +1,4 @@
-import { PHASE_MODEL_SETTINGS, PHASEMODEL_MANUAL_TIME_STEP, TIMER_OPTIONS } from "../../StandingWavesConstants.js";
+import { PHASE_MODEL_SETTINGS, STEP_FORWARD_CYCLE_FRACTION, TIMER_OPTIONS } from "../../StandingWavesConstants.js";
 /**
  * PhaseModel.ts
  *
@@ -221,9 +221,9 @@ export class PhaseModel implements TModel {
     this.advancePhase(modelDt);
   }
 
-  /** Advances one frame's worth of model time while paused. */
+  /** Advances a fixed fraction of the wave's cycle while paused, whatever the speed setting. */
   public stepForward(): void {
-    const modelDt = this.toModelTime(PHASEMODEL_MANUAL_TIME_STEP.SECONDS);
+    const modelDt = STEP_FORWARD_CYCLE_FRACTION / this.frequencyProperty.value;
     this.timer.advance(modelDt);
     this.advancePhase(modelDt);
   }

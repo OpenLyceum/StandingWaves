@@ -315,6 +315,7 @@ describeDisposalLeaks([
         maxArrowLength: 40,
         particleAmplitude: 17,
         accessibleName: accessibleNameProperty,
+        positionResponse: accessibleNameProperty,
         caption: markerCaptionProperty,
         visibleProperty: markerVisibleProperty,
       }),

@@ -17,6 +17,7 @@
   },
   "axes": {
     "positionAlongPipe": "Position along pipe (m)",
+    "fractionAlongPipe": "Position along pipe",
     "relativeAmplitude": "Relative amplitude",
     "frequency": "Frequency (Hz)"
   },
@@ -72,9 +73,11 @@
     "driverOn": "Driver on",
     "atResonance": "At resonance",
     "buildingUp": "Building up…",
+    "ringingDown": "Ringing down…",
+    "silent": "Silent",
     "offResonance": "Off resonance",
     "showNodes": "Mark nodes and antinodes",
-    "overtones": "Overtones",
+    "ladderTitle": "Harmonics",
     "displacementNodeLabel": "ξ = 0, p max",
     "pressureNodeLabel": "p = 0, ξ max"
   },
@@ -108,7 +111,7 @@
     "reflection": {
       "screenSummary": {
         "playArea": "A pipe lies across the play area with a chain of air particles inside it. Below the pipe, two graphs trace the particle displacement and the acoustic pressure along its length. The near end of the pipe is rigid; the far end is either closed or open.",
-        "controlArea": "The control area has a button that launches a pulse, a control for the far end of the pipe, a checkbox that shows both far ends at once for comparison, playback controls with Normal and Slow speeds, and a Reset All button.",
+        "controlArea": "The control area has a button that launches a pulse, a control for the far end of the pipe, a checkbox that shows both far ends at once for comparison, a checkbox that shows the air density, playback controls with Normal and Slow speeds, and a Reset All button.",
         "interactionHint": "Launch a pulse and watch what the far end does to it."
       },
       "currentDetails": {
@@ -118,7 +121,7 @@
         "nearReflecting": "The pulse is reflecting off the rigid near end.",
         "travellingBack": "The reflected pulse is travelling back toward the near end.",
         "closedResult": "Reflected from the closed end, the displacement pulse has flipped upside down while the pressure pulse has not.",
-        "openResult": "Reflected from the open end, the displacement pulse is still upright while the pressure pulse has flipped.",
+        "openResult": "The open end did not flip the displacement pulse, but it flipped the pressure pulse.",
         "densityClosed": "The blue shading shows air density. Against the closed end the wall cannot move, so neighbouring air on one side is pushed into it: the air there is squeezed hardest, and the density and pressure are largest.",
         "densityOpen": "The blue shading shows air density. At the open end, neighbouring air moves out together, so the gaps between particles barely change: the density stays near normal and so does the pressure."
       },
@@ -131,8 +134,8 @@
     },
     "phaseRelationships": {
       "screenSummary": {
-        "playArea": "A pipe of air particles oscillating back and forth along its axis, with a movable reference point carrying a displacement arrow and a velocity arrow. Below the pipe, graphs trace displacement, velocity and pressure along its length.",
-        "controlArea": "The control area has a direction control for the wave, a wavelength control, a checkbox showing the equations, playback controls with Normal and Slow speeds, and a Reset All button.",
+        "playArea": "A pipe of air particles oscillating back and forth along its axis. A movable reference point carrying a displacement arrow and a velocity arrow, and a movable pair of neighbouring particles, can be shown in it. Below the pipe, graphs trace displacement, velocity and pressure along its length.",
+        "controlArea": "The control area has a direction control for the wave, a wavelength control, checkboxes that show the equations, the reference point, the air density and the neighbour pair, playback controls with Normal and Slow speeds, and a Reset All button.",
         "interactionHint": "Reverse the direction of travel and watch what happens to the velocity and pressure curves."
       },
       "currentDetails": {
@@ -149,7 +152,8 @@
         "referencePoint": "Reference point along the pipe",
         "showDensity": "Show air density",
         "showNeighbourPair": "Show neighbour pair",
-        "neighbourPair": "Neighbour pair along the pipe"
+        "neighbourPair": "Neighbour pair along the pipe",
+        "positionResponse": "{{value}} metres from the near end."
       }
     },
     "standingWaves": {
@@ -162,7 +166,9 @@
         "atResonance": "The pipe is at resonance on harmonic {{harmonic}}, at {{frequency}} hertz. A standing wave fills the pipe.",
         "offResonance": "The pipe is off resonance at {{frequency}} hertz, between harmonics. Very little standing wave forms.",
         "density": "The blue shading shows air density. It swings most at the displacement nodes, where neighbouring air moves in from both sides and then away again, and stays near normal at the displacement antinodes, where neighbours move together.",
-        "silent": "The driver is off and the pipe is ringing down.",
+        "buildingUp": "The drive matches harmonic {{harmonic}}, at {{frequency}} hertz. A standing wave is building up.",
+        "ringingDown": "The driver is off and the pipe is ringing down.",
+        "silent": "The driver is off and the pipe is silent.",
         "sweeping": "The drive frequency is sweeping upward through the pipe's harmonics; each one swells briefly as the drive passes it."
       },
       "controls": {
@@ -179,7 +185,7 @@
     "instruments": {
       "screenSummary": {
         "playArea": "A pipe set up as one of four instruments, with its standing wave inside, beside a bar chart of the harmonics that pipe can sound.",
-        "controlArea": "The control area has a control that selects the instrument, a register key, checkboxes to compare with the same-length partner and to play the sound, playback controls with Normal and Slow speeds, and a Reset All button.",
+        "controlArea": "The control area has a control that selects the instrument, a bar chart in which choosing a bar sounds its harmonic, a register key, checkboxes to compare with the same-length partner and to play the sound, playback controls with Normal and Slow speeds, and a Reset All button.",
         "interactionHint": "Compare the flute with the clarinet: same length, but not the same harmonics. Press the register key on each: the flute jumps an octave, the clarinet a twelfth."
       },
       "currentDetails": {

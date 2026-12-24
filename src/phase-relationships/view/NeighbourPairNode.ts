@@ -1,5 +1,5 @@
 import { StringUtils } from "scenerystack/phetcommon";
-import { NEIGHBOUR_PAIR_NODE_SETTINGS } from "../../StandingWavesConstants.js";
+import { NEIGHBOUR_PAIR_NODE_SETTINGS, PHASE_KEYBOARD_DRAG_SETTINGS } from "../../StandingWavesConstants.js";
 /**
  * NeighbourPairNode.ts
  *
@@ -156,6 +156,15 @@ export class NeighbourPairNode extends Node {
     };
     model.pairPositionProperty.link(onPosition);
 
+    // Spoken once per drag, when it ends: where the point was left along the pipe.
+    const announcePosition = (): void => {
+      this.addAccessibleResponse(
+        StringUtils.fillIn(a11y.controls.positionResponseStringProperty, {
+          value: toFixed(model.pairPositionProperty.value, 2),
+        }),
+      );
+    };
+
     let grabOffsetX = 0;
     const dragListener = new DragListener({
       start: (event) => {
@@ -165,6 +174,7 @@ export class NeighbourPairNode extends Node {
         const parentX = this.globalToParentPoint(event.pointer.point).x;
         model.pairPositionProperty.value = range.constrainValue((parentX - grabOffsetX) / metresToPixels);
       },
+      end: announcePosition,
     });
     this.addInputListener(dragListener);
 
@@ -183,13 +193,15 @@ export class NeighbourPairNode extends Node {
     };
     keyboardPositionProperty.lazyLink(syncPairFromKeyboard);
     model.pairPositionProperty.lazyLink(syncKeyboardFromPair);
-    const coarseStep = model.pipeLength / 20;
     const keyboardDragListener = new KeyboardDragListener({
       positionProperty: keyboardPositionProperty,
       dragBoundsProperty: keyboardDragBoundsProperty,
       keyboardDragDirection: "leftRight",
-      dragSpeed: coarseStep * 60,
-      shiftDragSpeed: coarseStep * 12,
+      dragDelta: PHASE_KEYBOARD_DRAG_SETTINGS.DRAG_DELTA_M,
+      shiftDragDelta: PHASE_KEYBOARD_DRAG_SETTINGS.SHIFT_DRAG_DELTA_M,
+      moveOnHoldDelay: PHASE_KEYBOARD_DRAG_SETTINGS.MOVE_ON_HOLD_DELAY_MS,
+      moveOnHoldInterval: PHASE_KEYBOARD_DRAG_SETTINGS.MOVE_ON_HOLD_INTERVAL_MS,
+      end: announcePosition,
     });
     this.addInputListener(keyboardDragListener);
 

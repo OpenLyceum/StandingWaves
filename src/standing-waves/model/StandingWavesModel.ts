@@ -1,4 +1,4 @@
-import { MANUAL_TIME_STEP, TIMER_OPTIONS } from "../../StandingWavesConstants.js";
+import { STEP_FORWARD_CYCLE_FRACTION, TIMER_OPTIONS } from "../../StandingWavesConstants.js";
 /**
  * StandingWavesModel.ts
  *
@@ -38,9 +38,9 @@ export class StandingWavesModel implements TModel {
     this.pipe.step(modelDt);
   }
 
-  /** Advances one frame's worth of model time while paused. */
+  /** Advances a fixed fraction of the wave's cycle while paused, whatever the speed setting. */
   public stepForward(): void {
-    const modelDt = this.toModelTime(MANUAL_TIME_STEP.SECONDS);
+    const modelDt = STEP_FORWARD_CYCLE_FRACTION / this.pipe.oscillationFrequency;
     this.timer.advance(modelDt);
     this.pipe.step(modelDt);
   }

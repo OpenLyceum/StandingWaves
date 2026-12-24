@@ -7,7 +7,9 @@
  *
  * It narrates the pulse's journey — outbound, at the far end, coming back — and
  * then, once the reflection has happened, states **the result**: which of the two
- * quantities flipped and which did not.
+ * quantities flipped and which did not. The open end's result is worded as what that
+ * end *did*, not which way up the pulse is: the rigid near end turns the displacement
+ * over once per round trip, so its orientation alternates from one return to the next.
  *
  * With density shading on, the reflection itself also gets a sentence: what the
  * far end does to the *spacing* of the air, which is the reason the pressure

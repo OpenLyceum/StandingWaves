@@ -54,7 +54,7 @@ export class OvertoneLadderNode extends Node {
     const units = strings.getUnitStrings();
     const a11y = strings.getStandingWavesA11yStrings();
 
-    const title = new Text(standingWaves.overtonesStringProperty, {
+    const title = new Text(standingWaves.ladderTitleStringProperty, {
       font: TITLE_FONT,
       fill: StandingWavesColors.textColorProperty,
       maxWidth: RUNG_CONTENT_WIDTH + OVERTONE_LADDER_NODE_SETTINGS.TITLE_MAX_WIDTH_OFFSET,
@@ -157,17 +157,18 @@ class LadderRung extends RectangularPushButton {
       listener: () => pipe.jumpToHarmonic(harmonic),
     });
 
-    // The rung the pipe is actually resonating on is filled with the resonance
+    // The rung the running driver is tuned to is filled with the resonance
     // colour, so the ladder shows where the drive currently *is* as well as what is
     // available. Its label stays the dark light-surface fill, which reads on both.
     const isSelectedProperty = new DerivedProperty(
-      [pipe.nearestHarmonicProperty, pipe.isAtResonanceProperty],
-      (nearest: number, atResonance: boolean) => atResonance && nearest === harmonic,
+      [pipe.nearestHarmonicProperty, pipe.isAtResonanceProperty, pipe.isDrivingProperty],
+      (nearest: number, atResonance: boolean, isDriving: boolean) => isDriving && atResonance && nearest === harmonic,
     );
+    // The colour Properties themselves, not their values, so Projector Mode recolours a lit rung.
     const onSelected = (isSelected: boolean): void => {
       this.baseColor = isSelected
-        ? StandingWavesColors.resonanceBadgeColorProperty.value
-        : StandingWavesColors.controlSurfaceColorProperty.value;
+        ? StandingWavesColors.resonanceBadgeColorProperty
+        : StandingWavesColors.controlSurfaceColorProperty;
     };
     isSelectedProperty.link(onSelected);
 

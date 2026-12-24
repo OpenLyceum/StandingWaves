@@ -1,4 +1,5 @@
-import { REFERENCE_MARKER_NODE_SETTINGS } from "../../StandingWavesConstants.js";
+import { StringUtils } from "scenerystack/phetcommon";
+import { PHASE_KEYBOARD_DRAG_SETTINGS, REFERENCE_MARKER_NODE_SETTINGS } from "../../StandingWavesConstants.js";
 /**
  * ReferenceMarkerNode.ts
  *
@@ -20,7 +21,7 @@ import { REFERENCE_MARKER_NODE_SETTINGS } from "../../StandingWavesConstants.js"
  */
 
 import { type NumberProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
-import { Bounds2, type Range, Vector2, Vector2Property } from "scenerystack/dot";
+import { Bounds2, type Range, toFixed, Vector2, Vector2Property } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Circle, DragListener, KeyboardDragListener, Node, Path, Text } from "scenerystack/scenery";
 import { ArrowNode, PhetFont } from "scenerystack/scenery-phet";
@@ -59,6 +60,8 @@ export type ReferenceMarkerNodeOptions = {
   particleAmplitude: number;
   /** Accessible name for the draggable marker. */
   accessibleName: TReadOnlyProperty<string>;
+  /** Pattern announcing where a drag left the marker, with `{{value}}` in metres. */
+  positionResponse: TReadOnlyProperty<string>;
   /** Caption drawn above the marker. */
   caption: TReadOnlyProperty<string>;
   /** Whether the marker is shown; hidden, it also drops out of the focus order. */
@@ -138,6 +141,13 @@ export class ReferenceMarkerNode extends Node {
     // Pointer drag: horizontal only — the marker follows a point *in the pipe*, and
     // the pipe has one dimension. The grab offset is captured on start so the marker
     // does not jump to centre itself under the pointer.
+    // Spoken once per drag, when it ends: where the point was left along the pipe.
+    const announcePosition = (): void => {
+      this.addAccessibleResponse(
+        StringUtils.fillIn(options.positionResponse, { value: toFixed(options.positionProperty.value, 2) }),
+      );
+    };
+
     let grabOffsetX = 0;
     const dragListener = new DragListener({
       start: (event) => {
@@ -147,6 +157,7 @@ export class ReferenceMarkerNode extends Node {
         const parentX = this.globalToParentPoint(event.pointer.point).x;
         options.positionProperty.value = viewToModelX(parentX - grabOffsetX);
       },
+      end: announcePosition,
     });
     this.addInputListener(dragListener);
 
@@ -167,13 +178,15 @@ export class ReferenceMarkerNode extends Node {
     };
     keyboardPositionProperty.lazyLink(syncMarkerFromKeyboard);
     options.positionProperty.lazyLink(syncKeyboardFromMarker);
-    const coarseStep = positionRange.getLength() / 20;
     const keyboardDragListener = new KeyboardDragListener({
       positionProperty: keyboardPositionProperty,
       dragBoundsProperty: keyboardDragBoundsProperty,
       keyboardDragDirection: "leftRight",
-      dragSpeed: coarseStep * 60,
-      shiftDragSpeed: coarseStep * 12,
+      dragDelta: PHASE_KEYBOARD_DRAG_SETTINGS.DRAG_DELTA_M,
+      shiftDragDelta: PHASE_KEYBOARD_DRAG_SETTINGS.SHIFT_DRAG_DELTA_M,
+      moveOnHoldDelay: PHASE_KEYBOARD_DRAG_SETTINGS.MOVE_ON_HOLD_DELAY_MS,
+      moveOnHoldInterval: PHASE_KEYBOARD_DRAG_SETTINGS.MOVE_ON_HOLD_INTERVAL_MS,
+      end: announcePosition,
     });
     this.addInputListener(keyboardDragListener);
 

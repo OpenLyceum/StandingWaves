@@ -1,8 +1,4 @@
-import {
-  REFLECTION_MODEL_SETTINGS,
-  REFLECTIONMODEL_MANUAL_TIME_STEP,
-  TIMER_OPTIONS,
-} from "../../StandingWavesConstants.js";
+import { REFLECTION_MODEL_SETTINGS, STEP_FORWARD_PIPE_FRACTION, TIMER_OPTIONS } from "../../StandingWavesConstants.js";
 /**
  * ReflectionModel.ts
  *
@@ -163,9 +159,9 @@ export class ReflectionModel implements TModel {
     this.advance(this.toModelTime(dt));
   }
 
-  /** Advances one frame's worth of model time while paused. */
+  /** Moves the pulse a fixed fraction of the pipe while paused, whatever the speed setting. */
   public stepForward(): void {
-    const modelDt = this.toModelTime(REFLECTIONMODEL_MANUAL_TIME_STEP.SECONDS);
+    const modelDt = (STEP_FORWARD_PIPE_FRACTION * this.pipeLength) / SOUND_SPEED_MPS;
     this.timer.advance(modelDt);
     this.advanceChains(modelDt);
   }

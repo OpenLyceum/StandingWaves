@@ -131,6 +131,7 @@ export class PhaseScreenView extends ScreenView {
       maxArrowLength: PIPE_VIEW_LENGTH / 14,
       particleAmplitude: particleAmplitudePx,
       accessibleName: a11y.controls.referencePointStringProperty,
+      positionResponse: a11y.controls.positionResponseStringProperty,
       caption: phase.referencePointStringProperty,
       visibleProperty: model.showReferencePointProperty,
     });

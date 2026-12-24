@@ -44,6 +44,34 @@ describe("PhaseModel density", () => {
   });
 });
 
+describe("PhaseModel changes mid-run", () => {
+  it("reversing the direction carries the phase on and swaps the sign of p/u", () => {
+    const model = new PhaseModel();
+    model.step(1 / 60);
+    const phase = model.phaseProperty.value;
+    const impedance = 1.204 * 343; // ρc of dry air at 20 °C
+    expect(model.pressureAt(0.3) / model.velocityAt(0.3)).toBeCloseTo(impedance, 6);
+
+    model.directionProperty.value = WaveDirection.BACKWARD;
+    expect(model.phaseProperty.value).toBe(phase);
+    expect(model.pressureAt(0.3) / model.velocityAt(0.3)).toBeCloseTo(-impedance, 6);
+    model.step(1 / 60);
+    expect(model.phaseProperty.value).toBeGreaterThan(phase);
+    model.dispose();
+  });
+
+  it("changing the wavelength leaves the near end where it is and rescales f = c/λ", () => {
+    const model = new PhaseModel();
+    model.step(1 / 60);
+    const nearEnd = model.displacementAt(0);
+    model.wavelengthProperty.value = 0.5;
+    expect(model.displacementAt(0)).toBe(nearEnd);
+    expect(model.frequencyProperty.value).toBeCloseTo(343 / 0.5, 10);
+    expect(model.displacementAt(0.5)).toBeCloseTo(nearEnd, 12); // one wavelength on
+    model.dispose();
+  });
+});
+
 describe("PhaseModel neighbour pair", () => {
   it("is out of step by kΔx: 30° at the default wavelength", () => {
     const model = new PhaseModel();

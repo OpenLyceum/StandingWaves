@@ -283,6 +283,56 @@ describe("retuning", () => {
   });
 });
 
+describe("with the driver off, the pipe rings on its own", () => {
+  /** A pipe left ringing in `harmonic`, at an extremum of its motion. */
+  function ringing(harmonic: number): PipeModalModel {
+    const model = new PipeModalModel();
+    model.jumpToHarmonic(harmonic);
+    model.step(1 / (4 * model.driveFrequencyProperty.value));
+    model.isDrivingProperty.value = false;
+    return model;
+  }
+
+  it("keeps the wave when the unused drive is retuned to another harmonic", () => {
+    const model = ringing(1);
+    const before = model.modalAmplitude(1);
+    expect(Math.abs(before)).toBeGreaterThan(0.5 * model.resonantAmplitude(1));
+    model.driveFrequencyProperty.value = 260;
+    expect(model.nearestHarmonicProperty.value).toBe(2);
+    expect(model.modalAmplitude(1)).toBe(before);
+    // Still drawn on the scale of the mode that is ringing, not the drive's.
+    expect(model.referenceHarmonic).toBe(1);
+    model.dispose();
+  });
+
+  it("keeps the wave when the length changes, on the ringing mode's scale", () => {
+    const model = ringing(3);
+    const before = model.modalAmplitude(3);
+    model.pipeLengthProperty.value = 1.25;
+    expect(model.nearestHarmonicProperty.value).not.toBe(3);
+    expect(model.modalAmplitude(3)).toBe(before);
+    expect(model.referenceHarmonic).toBe(3);
+    model.dispose();
+  });
+
+  it("starts the new mode from rest when the driver comes back on another harmonic", () => {
+    const model = ringing(1);
+    model.driveFrequencyProperty.value = model.getModeFrequency(6);
+    model.isDrivingProperty.value = true;
+    expect(model.modalAmplitude(1)).toBe(0);
+    expect(model.referenceHarmonic).toBe(6);
+    model.dispose();
+  });
+
+  it("keeps ringing when the driver comes back on the same harmonic", () => {
+    const model = ringing(1);
+    const before = model.modalAmplitude(1);
+    model.isDrivingProperty.value = true;
+    expect(model.modalAmplitude(1)).toBe(before);
+    model.dispose();
+  });
+});
+
 describe("a stopped pipe never rings in an even harmonic", () => {
   it("stays silent in mode 2 even when driven exactly at 2f₁", () => {
     const model = new PipeModalModel({ termination: PipeTermination.CLOSED_OPEN });

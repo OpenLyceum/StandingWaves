@@ -32,6 +32,7 @@ current and specific; neither is a stub.
 | Terminations, mode ladder | `src/common/model/PipeTermination.ts` |
 | φₕ(x), ψₕ(x), node positions | `src/common/model/modeShapes.ts` |
 | Driven modal bank | `src/common/model/PipeModalModel.ts` |
+| What the pipe is doing: off resonance, building, resonating, ringing down, silent (`resonanceStateProperty`) | `src/common/model/PipeModalModel.ts` |
 | When nodes exist to mark (`standingModeProperty`) | `src/common/model/PipeModalModel.ts`, `src/standing-waves/view/NodeMarkersNode.ts` |
 | Velocity-Verlet lattice | `src/reflection/model/SpringChainModel.ts` |
 | Closed-form travelling wave | `src/phase-relationships/model/PhaseModel.ts` |
@@ -68,9 +69,10 @@ The node markers carry **both** names of each point (`ξ = 0, p max`) for the sa
 node with one of its two names is what produces the misconception that a node is a place where nothing
 is happening.
 
-The reference marker on the Phase screen is draggable by pointer **and** by keyboard, via a
-`KeyboardListener` on arrow keys rather than a `KeyboardDragListener` — that class works in `Vector2`
-and the marker has a single scalar coordinate.
+The reference marker and the neighbour pair on the Phase screen are draggable by pointer **and** by
+keyboard. Their `KeyboardDragListener` works in `Vector2`, so each mirrors its scalar position through
+a private `Vector2Property`. Arrow keys move fixed steps (`PHASE_KEYBOARD_DRAG_SETTINGS`), and the end
+of a drag announces the position.
 
 ## Compliance carve-outs
 
@@ -78,7 +80,7 @@ None. This sim follows the template, the compliance audit and the skill probes w
 
 ## Testing
 
-189 vitest specs; `happy-dom`, template `tests/setup.ts`.
+Vitest on `happy-dom`, template `tests/setup.ts`.
 
 | Path | Covers |
 |---|---|
@@ -90,6 +92,11 @@ None. This sim follows the template, the compliance audit and the skill probes w
 | `tests/instrumentPresets.test.ts` | the flute/clarinet octave and their harmonic sets; same-length partners; the register key (octave on an open pipe, twelfth on a stopped one); the tone's square-wave / sawtooth partials |
 | `tests/DriveFrequencyControl.test.ts` | each mode tick sits under the thumb for every pipe; odd-only ticks on a stopped pipe; manual tuning locked while sweeping |
 | `tests/PhaseModel.test.ts` | δρ/ρ = −∂ξ/∂x, peak kA, the pair's kΔx lag and finite-difference squeeze |
+| `tests/resonanceState.test.ts` | the Standing Waves badge, summary and ladder against the wave actually present; recolouring with the profile |
+| `tests/stepForward.test.ts` | the step button's fixed cycle / pipe fraction at both speeds |
+| `tests/phaseMarkers.test.ts` | one arrow press on the reference point and neighbour pair, and the announced position |
+| `tests/HarmonicSpectrumNode.test.ts` | the "no mode" message clearing; bar colours |
+| `tests/InstrumentToneGenerator.test.ts` | voice frequencies and gains; silence when paused |
 | `tests/memory-leak.test.ts` | model collection after dispose; view nodes releasing linked Properties |
 
 Two habits to keep:

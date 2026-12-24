@@ -153,6 +153,9 @@ The sweep toggle (`SweepButton`, a `BooleanRectangularToggleButton` on
 and arrows are disabled while it runs. The sweep itself lives in the model, not in a twixt
 `Animation` as in Resonance, so pause, step and the Slow speed apply to it with no extra wiring.
 
+The step button moves 1/24 of a cycle, or 2% of the pipe on Reflection, at either playback speed. One
+60 Hz frame of these slowed clocks is far too small a change to see.
+
 Two Slider quirks the control works around, both caught by the listener-count leak test: given a
 range Property and no `enabledRangeProperty`, Slider adopts the range as its enabled range and
 **disposes it**; and `SliderTrack` never disposes the `DerivedProperty` it hangs on the range. So
@@ -160,7 +163,10 @@ the slider gets a local proxy of the model's range, which the control owns and d
 
 When the frequency crosses into another harmonic's region, `PipeModalModel` clears the old modal
 state and lets the new mode build from rest; otherwise a low harmonic can clip a high harmonic's
-trace for several seconds.
+trace for several seconds. With the driver off nothing is cleared: the drive setting is then unused,
+the pipe keeps ringing, and the traces stay on the scale of the harmonic it was left in
+(`PipeModalModel.referenceHarmonic`). If the drive has moved to another harmonic by the time the
+driver is switched back on, that mode starts from rest.
 
 Pressure needs its own scale, not a multiple of the displacement one: p carries a factor of kₕ, so
 the resonant displacement falls as 1/h (Qₕ/ωₕ² with Qₕ = h·Q₁) while the resonant pressure is the
@@ -207,7 +213,8 @@ marker before rebuilding so caption `Text` nodes bound to string Properties do n
 The Phase screen's reference marker moves left/right only: `ReferenceMarkerNode` feeds a
 `KeyboardDragListener` (`keyboardDragDirection: "leftRight"`) through a private `Vector2Property`
 mirrored onto the scalar position, so the listener never needs a `drag:` callback (which can fire
-after the pointer is cleared under keyboard fuzzing).
+after the pointer is cleared under keyboard fuzzing). It moves in fixed steps, 5 cm or 1 cm with
+Shift, and announces its position when a drag ends. `NeighbourPairNode` does the same.
 
 On the Instruments screen, `HarmonicSpectrumNode` supports keyboard navigation via arrows to step
 through supported modes and `Home`/`End` to jump to the lowest/highest visible mode. Both shortcuts
@@ -225,12 +232,17 @@ Vitest with `happy-dom` and the template `tests/setup.ts`:
 | `tests/PipeTermination.test.ts` | c/2L, c/4L, the 2:1 octave, the odd series |
 | `tests/modeShapes.test.ts` | boundary conditions, ψ = −(1/k)dφ/dx numerically, the quarter-wave offset |
 | `tests/SpringChainModel.test.ts` | energy conservation, wave speed, **the reflection signs**, free-end convergence |
-| `tests/ReflectionModel.test.ts` | Reflection screen model integration and reset |
+| `tests/ReflectionModel.test.ts` | pulse stages over several round trips; the described reflection against both chains |
 | `tests/PhaseModel.test.ts` | δρ/ρ = −∂ξ/∂x, peak kA, neighbour-pair lag and finite-difference squeeze |
 | `tests/PipeModalModel.test.ts` | Lorentzian, half-power points, Qₕ = h·Q₁, shared τ, ring-down, nodes held through the cycle, odd-only enforcement, per-pipe drive range, the automatic sweep, when the pipe holds a standing mode |
 | `tests/DriveFrequencyControl.test.ts` | mode ticks under the thumb, odd-only ticks on a stopped pipe, tuning locked while sweeping |
 | `tests/instrumentPresets.test.ts` | the flute/clarinet octave and their harmonic sets; same-length partners; the register key (octave on an open pipe, twelfth on a stopped one); the tone's square-wave / sawtooth partials |
 | `tests/TimeModel.test.ts`, `tests/SpeedMode.test.ts` | template `TimeModel` options API and Slow-by-default speed multiplier across all four screens |
+| `tests/resonanceState.test.ts` | the Standing Waves badge, summary and ladder against the wave actually present; recolouring with the profile |
+| `tests/stepForward.test.ts` | the step button's fixed cycle / pipe fraction at both speeds |
+| `tests/phaseMarkers.test.ts` | one arrow press on the reference point and neighbour pair, and the announced position |
+| `tests/HarmonicSpectrumNode.test.ts` | the "no mode" message clearing; bar colours |
+| `tests/InstrumentToneGenerator.test.ts` | voice frequencies and gains; silence when paused |
 | `tests/memory-leak.test.ts` | model collection after dispose; view nodes releasing linked Properties |
 
 Two habits worth keeping:

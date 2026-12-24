@@ -207,7 +207,14 @@ frequency where it is and moves the ladder past it, which is itself an experimen
 would leave the new range, in which case it is clamped. The slider's fine (1 Hz) and coarse (10 Hz)
 arrow buttons stay under the ~14 Hz width of a resonance. Crossing to a
 different harmonic starts its modal build-up from rest so the old mode does not obscure the new
-pattern on the higher harmonic's smaller display scale.
+pattern on the higher harmonic's smaller display scale. With the driver off, moving the drive or the
+length leaves the wave to ring down on its own.
+
+**What the pipe is said to be doing** (`resonanceStateProperty`, shown by the badge and the screen
+summary). Driven outside every resonance band: off resonance. Driven inside one: building up until
+that harmonic is the standing mode (below), then at resonance. Not driven: ringing down until every
+mode is below `RINGING_MIN_FRACTION` = 1 % of its resonant amplitude, about 4.6 τ after a full
+resonance, then silent.
 
 **Automatic sweep.** A toggle beside the slider (after the Resonance sim's) sweeps the drive from
 0.5 f₁ to 8.5 f₁ linearly, advanced in `PipeModalModel.step` so it runs on model time and pauses and
